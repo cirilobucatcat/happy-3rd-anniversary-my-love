@@ -27,7 +27,7 @@
 | [08c](08c-open-sky-around-the-climb.md) | Open Sky around the climb: the Sea falls away, Clouds stream down, stars arrive, rose night. (The stars part can go first.) | 08b |
 | [08d](08d-year-3-pictures-in-the-sky.md) | Year 3 pictures as Fly-bys in the open Sky, no reflection. | 08b (parallel with 08c) |
 | [08e](08e-ending-cleanup-and-length.md) | Ending check, dead-code cleanup, `?debug` length, tight pacing bounds, docs. | 08a to 08d |
-| [08f](08f-real-iphone-pass.md) | Real iPhone pass (frame rate, memory, feel). Needs the Creator's phone. | 08e |
+| [08f](08f-real-iphone-pass.md) | Real iPhone pass (frame rate, memory, feel). Needs the Creator's phone. | 08e, and [09: Celebration](09-celebration.md) |
 
 Where each acceptance criterion below is checked: 1 in 08a and 08b; 2 in 08a to 08d; 3 in 08d; 4 in 08c; 5 in 08b and 08e; 6 in 08a and 08e; 7 in 08e; 8 in every slice (the plain list in 08e); 9 in each slice for its own seam; 10 in 08e; the real iPhone bullet is 08f.
 

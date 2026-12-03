@@ -1,6 +1,6 @@
 # Spec: Happy 3rd Year, My Love
 
-Status: draft v4, 2026-11-09 (adds the Sea and the camera that follows the Flyers: one picture per Month, Year 2 skimming the Sea, Year 3 a face-on climb, Wiggle and Year Captions removed; work now 8 slices)
+Status: draft v5, 2026-12-03 (adds the Celebration after the Letter: the Flyers standing full size on a light-blush backdrop, spun by dragging, with Confetti and the Closing line on top; the Letter gains a Sign-off; work now 9 slices). v4, 2026-11-09, added the Sea and the camera that follows the Flyers.
 Supersedes `ARCHITECTURE.md` where they differ (3D Flyers, GSAP kept, Next.js, the length target). Tickets are in `issues/`.
 
 ## Problem
@@ -15,7 +15,7 @@ A single scroll-driven page. A pink 3D sky changes mood with the Chapters and is
 2. **Year 2 (the Sea):** the Flyers dive through a Cloud down to the Sea and skim it like Iron Man while the camera follows behind them (the Chase camera). Each Month's photo hangs beside their route, lost in a pink haze until they pass it, then comes clear and fades away behind them.
 3. **Year 3 (the Face-on climb):** the Flyers pull up, swing round inside a Cloud and climb straight up facing her, with the camera in front of them. Pictures stream down past as they rise into a starry rose sky, and they stop face on below the Letter.
 
-It ends with a letter. One self-paced pass takes about 5.8 minutes (was about 4 before the Months were added).
+It ends with a letter, then the **Celebration**: the card lifts away, the Flyers rise into one last Cloud and come out standing upright and full size on a plain light-blush backdrop, "Happy 3rd Year Anniversary, my love." writes itself on above them, Confetti bursts out, and she can drag to spin them round. One self-paced pass takes about 5.8 minutes, about 6.1 once the Celebration is built (ticket 09); it was about 4 before the Months were added.
 
 ## Terms
 
@@ -30,6 +30,8 @@ It ends with a letter. One self-paced pass takes about 5.8 minutes (was about 4 
 - **Chapter**: a group of Memories (How we met, Year 1, Year 2, Year 3).
 - **Flight path**: the route the Flyers follow as she scrolls.
 - **Day 1**: the day they became a couple. The Day counter is computed from the real dates, so the Anniversary lands on Day 1,096 (or 1,097 if a leap day falls between), not a fixed 1,095.
+- **Letter / Sign-off**: the Creator's message on a cream card (greeting, body, Sign-off); the short handwritten line that ends the card, such as "Yours, always,".
+- **Celebration / Closing line / Confetti**: the last moment of the site, after the Letter, with the Flyers standing full size and spun by dragging; the message written on at its top, "Happy 3rd Year Anniversary, my love."; the paper pieces and hearts that burst out and keep falling there (not Stardust).
 
 Full definitions live in `GLOSSARY.md`.
 
@@ -45,8 +47,17 @@ Full definitions live in `GLOSSARY.md`.
   - The **Turn-around** moves to the end of Year 2 (pull up out of the Sea, swing round inside a Cloud); the one before the Letter is removed. Year 3 is a straight **Face-on climb** with a slight sway and the camera in front, ending with the Flyers stopped face on below the Letter. The Letter section is unchanged.
   - Sky moods follow the Chapters: dawn pink (How we met), bright day (Year 1), day turning to sunset over the Sea (Year 2), sunset into starry deep rose (Year 3, stars arriving during the climb).
   - The **Wiggle is removed everywhere**. Year titles and dates write during the dive and the Turn-around.
+- **The Celebration (2026-12-03, grilled with the Creator, ticket 09):**
+  - A new last moment after the Letter, reached by scrolling on, and reversed by scrolling back. The card lifts away (0.6 screens), the Flyers rise into one last Cloud (1.0), and everything switches while they are veiled.
+  - The Flyers come out **standing upright** (the 30° lean undone), full size head to shoes, facing her, hovering with a slow bob above a soft shadow. Their trail and Stardust are gone.
+  - A **separate, plain light-blush backdrop** (pale pink at the bottom to soft rose at the top) replaces the Sky: no Clouds, stars or Sea.
+  - The **Closing line moves out of the Letter** and becomes the message at the top of the Celebration, reworded to "Happy 3rd Year Anniversary, my love.", written on in two lines (0.9 screens, then a 0.4 hold). The Letter card instead ends with a **Sign-off** in the Creator's words (0.6 screens).
+  - **Confetti**: paper pieces and a few hearts in hot pink, coral, gold and black; one burst from both sides when the Closing line is written, then a gentle endless fall, in front of and behind the Flyers, not turning with them. Moves by time; fades if she scrolls back.
+  - **Spin**: a horizontal drag (finger or mouse) turns the Flyers like a turntable, with a little momentum; no zoom or tilt; a slow turn of their own when she is not touching them; vertical swipes still scroll. A quiet "drag to spin us ↔" hint shows until her first drag.
+  - The Day counter and the Progress cue fade out; the Sound button stays.
+  - Plain list: after the Letter, the Closing line above a still picture of the Flyers standing, made once from `couple.glb`.
 - Phone first (iPhone 15, Safari), must also work on a laptop.
-- Self-paced scrolling, about 5.8 minutes (agreed 2026-11-09, up from about 4). Layout: Intro 0.7 screens, four Chapter titles 2.0 each (8.0), How we met 3 Memories and Year 1 12 Memories at 1.2 screens each (18.0), Year 2 and Year 3 24 Fly-by Memories at 0.8 each (19.2), and the Letter section about 7.8, so the page is about 54 screens long. At a relaxed 6.5 seconds a screen that is about 5.8 minutes, with each Pop-out Memory about 8 seconds, each Fly-by about 5, and the Letter section about a minute. A longer Letter simply scrolls for longer (about 28 words a screen, within limits). `?debug` shows the estimate; the pace and the layout are `RELAXED_SECONDS_PER_SCREEN` and `SCREENS` in `lib/timeline.ts`. (Before 2026-11-09 the page was about 38 screens, about 4 minutes, with 18 Memories at 1.2 screens.)
+- Self-paced scrolling, about 5.8 minutes (agreed 2026-11-09, up from about 4). Layout: Intro 0.7 screens, four Chapter titles 2.0 each (8.0), How we met 3 Memories and Year 1 12 Memories at 1.2 screens each (18.0), Year 2 and Year 3 24 Fly-by Memories at 0.8 each (19.2), and the Letter section about 7.8, so the page is about 54 screens long. At a relaxed 6.5 seconds a screen that is about 5.8 minutes, with each Pop-out Memory about 8 seconds, each Fly-by about 5, and the Letter section about a minute. A longer Letter simply scrolls for longer (about 28 words a screen, within limits). `?debug` shows the estimate; the pace and the layout are `RELAXED_SECONDS_PER_SCREEN` and `SCREENS` in `lib/timeline.ts`. (Before 2026-11-09 the page was about 38 screens, about 4 minutes, with 18 Memories at 1.2 screens.) Ticket 09 moves the Closing line and its hold (1.3) out of the Letter, adds the Sign-off (0.6) to it, and adds the Celebration (2.9), so the page becomes about 56.2 screens and about 6.1 minutes.
 - Placeholder photos until real ones are supplied: 39 (3 for How we met, 12 for each Year).
 - Placeholder dates: Day 1 is 2024-02-14 and the Anniversary is 2027-02-14, which is Day 1,097 (it spans the 2024-02-29 leap day). The user said "Feb 14 for now" without a year; the years are inferred because Feb 14, 2026 has already passed. From 2026-11-07 the Anniversary is 99 days away. Day 1 is the day they became a couple, confirmed by the user.
 - GSAP + ScrollTrigger are kept.
@@ -60,11 +71,12 @@ Full definitions live in `GLOSSARY.md`.
 - Plain Three.js inside client components, not React Three Fiber. Keeps one render loop and one scroll source.
 - TypeScript, App Router, npm, plain CSS (no Tailwind).
 - Static export (`output: 'export'`), so the built `out/` folder can be dragged onto Netlify. No Next.js server features are used.
-- Chapters: Intro, How we met, Year 1, Year 2, Year 3, Letter (the Letter and the Closing line end the story).
+- Chapters: Intro, How we met, Year 1, Year 2, Year 3, Letter, then the Celebration, which ends the story with the Closing line.
 - An unlock question only she can answer opens the site (a soft gate, not real security), plus an unguessable URL. Case, spaces, punctuation and accents are ignored; wrong answers get kind messages that never reveal the answer. The gate hides the site and stops it scrolling; her first tap there also starts the page's audio context for iOS. `?p=`, `?debug` and `?open` skip the gate, and so does a tab that is already unlocked (this tab only, via sessionStorage).
 - One song, supplied by the user, played and paused by the Sound button. It starts only when she taps the button (the gate's first tap only unlocks the page's audio context). It plays in a plain `<audio>` element, so the iPhone's silent switch does not mute it, and it is not downloaded until the tap. `SITE.song` empty means no button.
 - The user writes the letter; Claude helps polish. Letter language to be decided.
-- The Flyers fly side by side, hands joined, leaning forward about 30 degrees. Her hair and dress trail behind her; he has short hair.
+- The Flyers fly side by side, hands joined, leaning forward about 30 degrees. Her hair and dress trail behind her; he has short hair. In the Celebration the lean is undone so they stand upright.
+- **For the Celebration (2026-12-03):** the left and right arrow keys spin the Flyers too, on a laptop.
 - The link is sent in an app that may open an in-app browser, so build for Safari first and add an "Open in Safari" hint.
 - **For the Sea change (2026-11-09):** the Month label sits under the frame where a Caption would, one short line, and the room kept under frames shrinks so frames can be slightly bigger; alt text defaults to the label. The loop moves from Year 2 into Year 1. The Sea is light (a shaded surface, a few ripple and spray sprites, a mirrored copy of the Flyers at low opacity), not a water simulation. The Day counter keeps counting as built; with 12 equally spaced pictures per Year it lands near each Month's own day number at that picture, without being forced to. The plain fallback list shows the Month labels.
 
@@ -83,7 +95,8 @@ A moving camera (ADR 0002) means the Flight path is no longer one route fitted t
 3b. As the girlfriend, at the end of Year 2 I see the Flyers pull up out of the Sea and turn to face me inside a Cloud.
 3c. As the girlfriend, in Year 3 I see the Flyers climb straight up facing me into a starry sky, with each Month's picture coming clear as they pass it, and they stop below the Letter.
 4. As the girlfriend, I see a day counter climb from Day 1 up to the Anniversary's day number as I move through the Chapters.
-5. As the girlfriend, I reach a letter on a cream card and a closing line.
+5. As the girlfriend, I reach a letter on a cream card, signed off in his words.
+5a. As the girlfriend, after the letter I see the two of us standing full size with "Happy 3rd Year Anniversary, my love." above us and confetti falling, and I can drag to spin us round.
 6. As the girlfriend, I can tap a button to play or pause our song.
 7. As the girlfriend, if my device cannot do 3D, or I use reduced motion, I still get a calm, working version.
 8. As the site's creator, I change all content (photos, Captions for How we met, dates, letter, song) in one file, `content/memories.ts`; the Month labels come from Day 1.
@@ -129,14 +142,14 @@ A content test checks that each Year has 12 Memories and How we met has its Capt
 - Animate only `transform` and `opacity` in the DOM (the Memories now live in the WebGL scene). Use `svh` units for mobile browser bars.
 - All animation code runs in `useGSAP` or effects with full cleanup, because React Strict Mode mounts effects twice in development. ScrollTrigger instances, the ticker callback, the WebGL renderer and its textures must all dispose cleanly.
 - Browser-only code (`window`, WebGL, `?p=`) never runs during server render, which avoids hydration errors.
-- The one listener outside the shared ticker that is about the screen's size and not the story's scrolling: the gate follows the `visualViewport` so the iPhone keyboard never covers its field (`components/Gate.tsx`). The page cannot scroll while the gate is up, and the listeners go when it does. The gate also sets its `top` and `height` from that viewport, which is a layout change, not an animation; nothing animates those. (The Memories' hover and tap input is gone with the Wiggle, so the Sky layer takes no pointer input.)
+- The one listener outside the shared ticker that is about the screen's size and not the story's scrolling: the gate follows the `visualViewport` so the iPhone keyboard never covers its field (`components/Gate.tsx`). The page cannot scroll while the gate is up, and the listeners go when it does. The gate also sets its `top` and `height` from that viewport, which is a layout change, not an animation; nothing animates those. (The Memories' hover and tap input is gone with the Wiggle, so the Sky layer takes no pointer input, except in the Celebration: there a drag surface takes horizontal drags to spin the Flyers, with `touch-action: pan-y` so vertical swipes still scroll.)
 - Photos use plain `<img loading="lazy">` (the Next image optimizer is not available with static export).
 
 ### Layers (back to front)
 
 1. Sky gradients (fixed DOM, four layers cross-fading, following the Chapters)
 2. One fixed, transparent WebGL scene holding, in depth order: Stars, Clouds (far to near), the Sea (Year 2), Memories (pink-framed planes), the Flyers with their pink trail and Stardust. Up to the end of Year 1 the Flyers are always drawn in front of the Memories; in Years 2 and 3 everything, Fly-by Memories included, is ordered by real depth. Clouds can be in front of or behind any of them.
-3. HUD, sound button, unlock gate, intro and the Letter card (DOM)
+3. HUD, sound button, unlock gate, intro, the Letter card, and in the Celebration the Closing line, the spin hint and the drag surface (DOM)
 4. Invisible page sections that set the scroll length; a hidden list carries the Memories' alt text
 
 (See `docs/adr/0001-memories-in-webgl.md` and `docs/adr/0002-camera-follows-the-flyers-in-years-2-and-3.md`.)
@@ -191,17 +204,17 @@ Open, made-up, shiny rose-pink water that mirrors the Sky above it, with a glowi
 ### Content
 
 - Each Chapter opens with a large title and date. Memories have deep rose-pink bevelled frames with a cream mat, a slight tilt in Pop-out, a handwritten line under them (a Caption in How we met, a Month label in each Year), and alternate left and right (about 70% width and staggered on phones).
-- Write-on (stroke-by-stroke, scroll-driven) is used for Captions, Month labels, Chapter titles, and the Letter's greeting and Closing line. The Letter body appears line by line in the same script. The Day counter stays plain digits. The single-line cursive font is the EMS Allure stroke font built in ticket 03.
-- The letter is on a cream paper card. The page ends with "Happy 3rd anniversary, my love."
+- Write-on (stroke-by-stroke, scroll-driven) is used for Captions, Month labels, Chapter titles, the Letter's greeting and Sign-off, and the Closing line. The Letter body appears line by line in the same script. The Day counter stays plain digits. The single-line cursive font is the EMS Allure stroke font built in ticket 03.
+- The letter is on a cream paper card and ends with the Sign-off. The page ends with the Celebration and its Closing line, "Happy 3rd Year Anniversary, my love." (ticket 09; until then the card ends with "Happy 3rd anniversary, my love.").
 
 ### Accessibility and fallbacks
 
-- Reduced motion and no WebGL: a plain stacked list of the Memories with the same pink frame and Captions or Month labels, no Clouds, Flyers, Sea or bounce. The counter and Letter still work.
+- Reduced motion and no WebGL: a plain stacked list of the Memories with the same pink frame and Captions or Month labels, no Clouds, Flyers, Sea or bounce. The counter and Letter still work. After the Letter comes the Closing line above a still picture of the Flyers standing (no Confetti, nothing spins).
 - Alt text for every Memory is in a hidden list for screen readers.
 
 ## Slices
 
-Each slice is one ticket in `issues/`, in a linear chain (01 -> 02 -> ... -> 08). Each ends in something the user can open and judge on a phone. The earlier 14 finer-grained tickets are kept in `issues-granular/` for reference.
+Each slice is one ticket in `issues/`, in a linear chain (01 -> 02 -> ... -> 08e -> 09, then the real iPhone pass 08f). Each ends in something the user can open and judge on a phone. The earlier 14 finer-grained tickets are kept in `issues-granular/` for reference.
 
 | Slice | Name | Tickets | You can see |
 |---|---|---|---|
@@ -213,8 +226,9 @@ Each slice is one ticket in `issues/`, in a linear chain (01 -> 02 -> ... -> 08)
 | 6 | Months and Month labels | 06 | 12 pictures a Year with a Month label in place of Captions, 39 placeholders, the Wiggle gone |
 | 7 | Year 2 over the Sea | 07 | The dive to the Sea, the camera behind the Flyers, wake and reflection, pictures coming clear as they pass, Sky moods by Chapter |
 | 8 | Year 3 face-on climb | 08 | The Turn-around at the end of Year 2, the climb facing her into the stars, and the whole story at about 5.8 minutes |
+| 9 | Celebration | 09 | After the Letter, the Flyers standing full size on a light-blush backdrop, spun by dragging, with Confetti and the Closing line; the Letter's Sign-off; the whole story at about 6.1 minutes |
 
-Slices 1 to 3 need nothing from you. Slice 4 is the first one that needs your content (date, gate question, letter). Slices 6 to 8 need nothing new; real pictures for each Month come at the end.
+Slices 1 to 3 need nothing from you. Slice 4 is the first one that needs your content (date, gate question, letter). Slices 6 to 8 need nothing new; real pictures for each Month come at the end. Slice 9 needs the wording of the Sign-off.
 
 ## Testing
 
@@ -230,7 +244,8 @@ Slices 1 to 3 need nothing from you. Slice 4 is the first one that needs your co
 - Making the real `couple.glb` (the user obtains it separately).
 - Backend, analytics, accounts, server-side Next.js features.
 - Real water simulation, land, boats or other scenery around the Sea.
+- Zooming, or tilting the Flyers up and down, in the Celebration; tapping to throw more Confetti.
 
 ## Needs from the user
 
-The real date they became a couple (the placeholder is Feb 14, 2024), unlock question and answer, one real photo for each of the 36 Months and 3 for How we met (with a Caption for each of those 3), song MP3, letter text and language, optional `couple.glb`, and the app the link will be sent through.
+The real date they became a couple (the placeholder is Feb 14, 2024), unlock question and answer, one real photo for each of the 36 Months and 3 for How we met (with a Caption for each of those 3), song MP3, letter text and language, the Letter's Sign-off (placeholder "Yours, always,"), optional `couple.glb`, and the app the link will be sent through.

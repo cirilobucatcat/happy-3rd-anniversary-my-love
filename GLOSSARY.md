@@ -57,22 +57,34 @@ The opening title screen the Recipient sees once the Unlock question is answered
 _Avoid_: Splash, landing page, cover
 
 **Letter**:
-The Creator's longer message to the Recipient, shown on a cream card at the end of the story. It is the emotional high point and the last thing she reads before the Closing line.
+The Creator's longer message to the Recipient, shown on a cream card at the end of the story: the greeting, the body, then the Sign-off. It is the emotional high point and the last thing she reads before the Celebration. The Closing line is not part of it.
 _Avoid_: Note, message, outro
 
+**Sign-off**:
+The short handwritten line at the bottom of the Letter card, in the Creator's own words (such as "Yours, always,"), that writes itself on after the body.
+_Avoid_: Closing line, signature, P.S.
+
+**Celebration**:
+The last moment of the site, after the Letter. As she scrolls on, the Letter card lifts away and the Flyers rise into one last Cloud. When it thins away the Sky is gone: the Flyers hover full size and standing upright against a plain light-blush backdrop, the Closing line writes itself on at the top, and Confetti bursts out. She can drag to spin the Flyers round, and they turn slowly by themselves while she is not touching them. Scrolling back reverses it: the Flyers turn back to face her, the Cloud closes, and the Letter returns. Where the 3D Sky cannot run, it is the Closing line above a still picture of the Flyers standing.
+_Avoid_: Finale, outro, ending screen, showcase
+
 **Closing line**:
-The single sentence that ends the site: "Happy 3rd anniversary, my love."
-_Avoid_: Finale, footer, sign-off
+The message that ends the site, written on at the top of the Celebration: "Happy 3rd Year Anniversary, my love."
+_Avoid_: Finale, footer, Sign-off, headline
+
+**Confetti**:
+The paper pieces and little hearts in hot pink, coral, gold and black that burst out once the Closing line has finished writing, then keep falling gently for as long as she stays in the Celebration. They tumble around the Flyers, some in front and some behind, and do not turn when she spins the Flyers. They fade away if she scrolls back. Not Stardust.
+_Avoid_: Particles, sparkles, Stardust
 
 ### The experience
 
 **Flyers**:
-The 3D figure of the two of them holding hands, flying through the sky. They never separate and stand for the couple until the Letter. They are shown in their own colours (her rose-pink dress, his black suit) with a soft pink glow at their edges, and leave a soft pink ribbon trail with Stardust around it behind them. They spring up on the left (with a small bounce) once the first Chapter title has finished writing, and the Flight path begins there.
+The 3D figure of the two of them holding hands, flying through the sky. They never separate and stand for the couple until the Letter. They are shown in their own colours (her rose-pink dress, his black suit) with a soft pink glow at their edges, and leave a soft pink ribbon trail with Stardust around it behind them. They spring up on the left (with a small bounce) once the first Chapter title has finished writing, and the Flight path begins there. In the Celebration they come to rest standing upright, hovering with a slow bob, with no trail.
 _Avoid_: Silhouettes, avatars, couple model
 
 **Stardust**:
-The stars, sparkles and glitter in the sky's own colours that the Flyers leave behind them, scattered around their pink ribbon trail. It runs from hot pink right behind them through coral and orange to gold at the tail, and spreads from their own width to twice that while it shrinks and fades out about 2.4 screens back. Each piece stays where it was dropped along the Flight path and twinkles there. It bursts out when the Flyers spring up, and rewinds with them if she scrolls back. Not the stars of the Sky at the Letter.
-_Avoid_: Particles, confetti, rainbow (the ribbon is just "the trail")
+The stars, sparkles and glitter in the sky's own colours that the Flyers leave behind them, scattered around their pink ribbon trail. It runs from hot pink right behind them through coral and orange to gold at the tail, and spreads from their own width to twice that while it shrinks and fades out about 2.4 screens back. Each piece stays where it was dropped along the Flight path and twinkles there. It bursts out when the Flyers spring up, and rewinds with them if she scrolls back. Not the stars of the Sky at the Letter, and not the Confetti of the Celebration.
+_Avoid_: Particles, rainbow (the ribbon is just "the trail")
 
 **Flight path**:
 The route the Flyers follow across the sky, made of climbs, dives, turns, one loop, Cloud passes and a Turn-around, so that her scrolling carries them forward. It runs in depth as well as across the screen.
@@ -119,7 +131,7 @@ The number on screen showing how many days since Day 1 the story has reached, wr
 _Avoid_: Timer, clock
 
 **HUD**:
-The small things that stay on screen over the story: the Day counter and the Progress cue. Not the Intro, the Chapter openers or the Letter.
+The small things that stay on screen over the story: the Day counter and the Progress cue. Not the Intro, the Chapter openers or the Letter. It fades away as the Celebration arrives (the Sound button stays).
 _Avoid_: Overlay, toolbar
 
 **Progress cue**:
