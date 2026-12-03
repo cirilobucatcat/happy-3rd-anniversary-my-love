@@ -59,7 +59,7 @@ export default function Experience() {
   const timeline = useMemo(() => buildTimeline(CHAPTERS, { letterWords: letterWords(LETTER) }), []);
   // Her spin in the Celebration: the drag surface feeds it, the 3D scene shows it. It outlives a rebuilt 3D scene.
   const spin = useMemo(() => createSpin(), []);
-  // The live 3D scene, if any, so `?debug` can show how many photo textures it holds.
+  // The live 3D scene, if any, so `?debug` can show how many textures it holds.
   const stageRef = useRef<Stage | null>(null);
 
   useEffect(() => {

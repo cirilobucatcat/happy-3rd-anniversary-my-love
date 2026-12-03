@@ -1,13 +1,14 @@
 /**
- * For `?debug` on a real phone (ticket 08f): how long frames take, and in which part of the story the slow ones fall,
- * so one look at the overlay after scrolling the whole story says where it stutters.
+ * For `?debug` on a real phone: how long frames take, and in which part of the story the slow ones fall, so one look
+ * at the overlay after scrolling the whole story says where it stutters.
  */
 import type { Timeline } from "@/lib/timeline";
 
 /**
- * The part of the story a scroll position is in, in the words the tickets use. Two moments inside the Chapters get their
- * own names: the dive (the Cloud pass into Year 2, until the Flyers are level over the Sea) and the Turn-around (the
- * pull-up out of the Sea, until the Cloud pass into Year 3 clears), as lib/scene.ts reads them from `passes`.
+ * The part of the story a scroll position is in, in the words of GLOSSARY.md. Two moments inside the Chapters get their
+ * own names: the dive, from its Cloud pass (`passes[1]`, the one into Year 2) until the Flyers are level over the Sea,
+ * and the Turn-around, from the pull-up out of the Sea until its Cloud pass (`passes[2]`, the one into Year 3) clears.
+ * The steep plunge before the dive's Cloud pass counts as Year 1.
  */
 export function storyPartAt(timeline: Timeline, progress: number): string {
   const { chapters, celebration, passes } = timeline;
@@ -30,38 +31,53 @@ export const RECENT_MS = 2000;
 export type PartTally = { part: string; frames: number; slow: number; slowestMs: number };
 
 export type FrameLog = {
-  /** One frame: how long it took (milliseconds, by the wall clock) and the part of the story it was drawn in. */
-  record(ms: number, part: string): void;
+  /**
+   * A frame starts now (milliseconds by the wall clock, such as `performance.now()`), showing this part of the story.
+   * It also ends the frame before: the time since then is that frame's, and counts towards the part it showed.
+   */
+  frame(nowMs: number, part: string): void;
+  /** The page was hidden or shown again: the time since the last frame is not a frame, and the next frame starts the clock again. */
+  pause(): void;
   /** The average time of the recent frames (milliseconds); 0 before the first. 1000 divided by it is the frame rate. */
   readonly averageMs: number;
   /** The slowest of the recent frames (milliseconds). */
   readonly recentSlowestMs: number;
-  /** Every part seen so far, in the order she first reached it. */
+  /** Every part seen so far, in the order first reached. */
   readonly parts: readonly PartTally[];
 };
 
 export function createFrameLog(): FrameLog {
   const parts = new Map<string, PartTally>();
-  // The recent frames, oldest first, and how long they add up to. A frame leaves once the frames after it add up to RECENT_MS.
+  // The recent frames' times, oldest first, and their total. A frame leaves once the frames after it add up to RECENT_MS.
   const recent: number[] = [];
-  let recentTotal = 0;
-  return {
-    record(ms, part) {
-      recent.push(ms);
-      recentTotal += ms;
-      while (recent.length > 1 && recentTotal - recent[0] >= RECENT_MS) recentTotal -= recent.shift()!;
+  let recentTotalMs = 0;
+  // The frame in progress: when it started and the part it shows. Null before the first frame and after a pause.
+  let current: { startMs: number; part: string } | null = null;
 
-      let tally = parts.get(part);
-      if (!tally) {
-        tally = { part, frames: 0, slow: 0, slowestMs: 0 };
-        parts.set(part, tally);
-      }
-      tally.frames += 1;
-      if (ms > SLOW_FRAME_MS) tally.slow += 1;
-      tally.slowestMs = Math.max(tally.slowestMs, ms);
+  const record = (frameMs: number, part: string) => {
+    recent.push(frameMs);
+    recentTotalMs += frameMs;
+    while (recent.length > 1 && recentTotalMs - recent[0] >= RECENT_MS) recentTotalMs -= recent.shift()!;
+    let tally = parts.get(part);
+    if (!tally) {
+      tally = { part, frames: 0, slow: 0, slowestMs: 0 };
+      parts.set(part, tally);
+    }
+    tally.frames += 1;
+    if (frameMs > SLOW_FRAME_MS) tally.slow += 1;
+    tally.slowestMs = Math.max(tally.slowestMs, frameMs);
+  };
+
+  return {
+    frame(nowMs, part) {
+      if (current) record(nowMs - current.startMs, current.part);
+      current = { startMs: nowMs, part };
+    },
+    pause() {
+      current = null;
     },
     get averageMs() {
-      return recent.length ? recentTotal / recent.length : 0;
+      return recent.length ? recentTotalMs / recent.length : 0;
     },
     get recentSlowestMs() {
       return recent.length ? Math.max(...recent) : 0;

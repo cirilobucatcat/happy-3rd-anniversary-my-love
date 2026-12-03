@@ -14,8 +14,8 @@ type Props = {
   spin?: Spin;
   /** Called if WebGL turns out to be unavailable, so the page can fall back to the plain list. */
   onUnavailable: () => void;
-  /** Holds the live Stage (null when there is none), for the `?debug` overlay's photo count. */
-  stageRef?: RefObject<Stage | null>;
+  /** Holds the live Stage (null when there is none), for the `?debug` overlay's texture counts. */
+  stageRef: RefObject<Stage | null>;
 };
 
 /** After this many fresh Stages in a row that also lost their context for good, give up and show the plain list. */
@@ -56,7 +56,7 @@ export default function SkyCanvas({ memories, timeline, spin, onUnavailable, sta
       onUnavailable();
       return;
     }
-    if (stageRef) stageRef.current = stage;
+    stageRef.current = stage;
     const healthy = window.setTimeout(() => {
       failures.current = 0;
     }, HEALTHY_AFTER_MS);
@@ -72,7 +72,7 @@ export default function SkyCanvas({ memories, timeline, spin, onUnavailable, sta
       window.clearTimeout(healthy);
       unsubscribe();
       observer.disconnect();
-      if (stageRef?.current === stage) stageRef.current = null;
+      if (stageRef.current === stage) stageRef.current = null;
       stage.dispose();
     };
   }, [memories, timeline, spin, onUnavailable, stageRef, generation]);

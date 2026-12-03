@@ -40,11 +40,11 @@ import { createTexturePool } from "@/lib/textures";
 import type { Spin } from "@/lib/spin";
 import { phaseOf, scheduleOf, type Span, type Timeline } from "@/lib/timeline";
 
-/** The slice of WebGLRenderer we use, so tests can supply a fake. */
+/** The slice of WebGLRenderer we use, so tests can supply a fake. `info` only feeds `?debug`, so a fake may leave it out. */
 export type RendererLike = Pick<
   WebGLRenderer,
   "domElement" | "setPixelRatio" | "setSize" | "render" | "dispose" | "forceContextLoss" | "clear" | "clearDepth" | "autoClear"
->;
+> & { readonly info?: { readonly memory: { readonly textures: number } } };
 
 export type StageDeps = {
   createRenderer?: (canvas: HTMLCanvasElement) => RendererLike;
@@ -85,8 +85,13 @@ export type Stage = {
   readonly memories: readonly Object3D[];
   /** Resolves once the couple (placeholder or couple.glb) has loaded, or been discarded after disposal. */
   readonly ready: Promise<void>;
-  /** Photo textures held right now (held or loading), for the debug overlay and tests. */
+  /** Photo textures held right now (held or loading), for the debug overlay and tests. The pool never holds more than 4. */
   readonly textures: number;
+  /**
+   * Every texture on the graphics card right now (photos, Clouds, Month labels and the rest), as three.js counts them,
+   * for the debug overlay: if it climbs as she scrolls back and forth, textures are not being freed. Null if the renderer can't say.
+   */
+  readonly gpuTextures: number | null;
   resize(width: number, height: number): void;
   update(progress: number, dt: number): void;
   dispose(): void;
@@ -507,6 +512,10 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
 
     get textures() {
       return photos.size;
+    },
+
+    get gpuTextures() {
+      return renderer.info?.memory.textures ?? null;
     },
 
     resize(width, height) {
