@@ -136,3 +136,23 @@ describe("strokeProgress (Write-on progress)", () => {
     expect(strokeProgress([], 0.5)).toEqual([]);
   });
 });
+
+describe("layoutText with centred lines", () => {
+  const text = "Happy 3rd Year Anniversary, my love.";
+  const maxWidth = 12 * PINYON.unitsPerEm;
+  const start = layoutText(text, PINYON, { maxWidth });
+  const centred = layoutText(text, PINYON, { maxWidth, align: "center" });
+
+  it("leaves the widest line where it was and moves a shorter one, letters and pen strokes together, to the middle", () => {
+    const shift = centred.glyphs.find((g) => g.row === 1)!.x - start.glyphs.find((g) => g.row === 1)!.x;
+    expect(shift).toBeGreaterThan(0);
+    centred.glyphs.forEach((g, i) => expect(g.x - start.glyphs[i].x).toBeCloseTo(g.row === 1 ? shift : 0, 9));
+    // The second line's strokes are the last ones; every point of them moves by the same amount.
+    const firstOfRow1 = start.strokes.length - layoutText("my love.", PINYON).strokes.length;
+    centred.strokes.forEach((s, i) => {
+      const moved = s.points[0] - start.strokes[i].points[0];
+      expect(moved).toBeCloseTo(i >= firstOfRow1 ? shift : 0, 9);
+    });
+    expect(centred.width).toBe(start.width);
+  });
+});

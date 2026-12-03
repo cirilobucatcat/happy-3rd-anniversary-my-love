@@ -12,8 +12,8 @@ export type CloudLayer = {
   dispose(): void;
 };
 
-/** A soft white disc that fades to nothing at its edge. Falls back to nothing if canvas is unavailable. */
-function createPuffTexture(): Texture | null {
+/** A soft white disc that fades to nothing at its edge (every Cloud's puff, the last Cloud's too). Falls back to nothing if canvas is unavailable. */
+export function createPuffTexture(): Texture | null {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext("2d");

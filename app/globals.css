@@ -69,6 +69,14 @@ body {
   will-change: opacity;
 }
 
+/*
+ * The Celebration's backdrop: plain light blush, pale pink at the bottom to soft rose at the top, over the whole Sky.
+ * It takes the Sky's place in one step while the last Cloud covers the screen. Black handwriting reads clearly on it.
+ */
+.sky-blush {
+  background: linear-gradient(0deg, #fff0f4 0%, #fcdbe5 50%, #f4b9cc 100%);
+}
+
 .star {
   position: absolute;
   border-radius: 50%;
@@ -97,7 +105,7 @@ body {
   width: 100%;
 }
 
-/* Layers, back to front: Sky (0), the WebGL stage with Clouds, Memories and the Flyers (2), the Intro, Chapter openers and the Letter (3), the HUD (4), the gate (60). */
+/* Layers, back to front: Sky (0), the WebGL stage with Clouds, Memories and the Flyers (2), the Intro, Chapter openers, the Letter and the Celebration (3), the HUD (4), the gate (60). */
 
 /* ---------- Locked: the gate hides the site and the page cannot scroll until the Unlock question is answered ---------- */
 
@@ -225,6 +233,7 @@ html[data-locked="true"] body {
   right: 0;
   z-index: 4;
   pointer-events: none;
+  will-change: opacity;
 }
 
 .hud-cue {
@@ -402,8 +411,8 @@ html[data-locked="true"] body {
     --write-em: calc(100cqw / 8.6);
   }
 
-  .letter-closing {
-    --write-em: calc(100cqw / 10.8);
+  .letter-signoff {
+    --write-em: calc(100cqw / 9.8);
   }
 }
 
@@ -411,11 +420,13 @@ html[data-locked="true"] body {
   --write-em: clamp(2rem, 8vw, 2.6rem);
 }
 
-.letter-closing {
-  --write-em: clamp(1.7rem, 6.4vw, 2.2rem);
+/* The Sign-off ends the card, set towards its right-hand edge like the close of a handwritten letter. */
+.letter-signoff {
+  --write-em: clamp(1.7rem, 7vw, 2.3rem);
   display: flex;
-  justify-content: center;
-  margin-top: 1rem;
+  justify-content: flex-end;
+  margin-top: 0.8rem;
+  padding-right: 0.4rem;
 }
 
 .letter-column {
@@ -435,7 +446,7 @@ html[data-locked="true"] body {
 }
 
 .letter-greeting svg,
-.letter-closing svg {
+.letter-signoff svg {
   max-width: 100%;
 }
 
@@ -455,6 +466,103 @@ html[data-locked="true"] body {
   overflow: visible;
   -webkit-mask-image: none;
   mask-image: none;
+}
+
+/* ---------- The Celebration: the Closing line at the top, the spin hint, and the surface she drags to spin the Flyers ---------- */
+
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/*
+ * The Closing line, in two lines at the top. Keep in step with CLOSING_LINE_AREA in lib/celebration.ts, which the
+ * camera uses to keep the Flyers clear below it: it starts 6% of the way down, and its letters are 8% of the screen's
+ * width but at most 9% of its height.
+ */
+.celebration-closing {
+  position: absolute;
+  top: 6vh;
+  top: 6svh;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  color: var(--ink);
+  --write-em: min(8vw, 9vh);
+  --write-em: min(8vw, 9svh);
+}
+
+/* Only in the Celebration, and only sideways: an up or down swipe on it still scrolls the page. */
+.celebration-drag {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.celebration[data-active="true"] .celebration-drag {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.celebration-drag:active {
+  cursor: grabbing;
+}
+
+/* Quiet, under the Flyers; it fades in a moment after the Confetti bursts and away at her first spin. */
+.celebration-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3.5vh;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 3.5svh);
+  margin: 0;
+  text-align: center;
+  color: rgba(10, 10, 10, 0.55);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.celebration-hint--on {
+  opacity: 1;
+  transition: opacity 1.2s ease 0.9s;
+}
+
+.celebration-hint-arrows {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+/* The plain list's ending: the Closing line above a still picture of the two of them standing. */
+.celebration-plain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4svh;
+  padding: 16svh 16px 0;
+}
+
+.celebration-plain-closing {
+  display: flex;
+  justify-content: center;
+  color: var(--ink);
+  --write-em: min(8vw, 3.4rem);
+}
+
+.celebration-plain-still {
+  display: block;
+  width: min(72vw, 22rem);
+  height: auto;
 }
 
 /* ---------- The gate: the Unlock question ---------- */

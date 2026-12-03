@@ -9,7 +9,9 @@ import {
   MeshBasicMaterial,
   Object3D,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
+  ShaderMaterial,
   SRGBColorSpace,
   Texture,
   TextureLoader,
@@ -17,13 +19,16 @@ import {
   WebGLRenderer,
 } from "three";
 import type { Memory } from "@/content/memories";
-import { createCameraRig, type CameraRig, type CameraState } from "@/lib/camera-rig";
+import { celebrationStage, createCameraRig, type CameraRig, type CameraState } from "@/lib/camera-rig";
+import { STANDING, celebrationView, lastCloudHeart } from "@/lib/celebration";
 import { createCloudLayer, type CloudLayer } from "@/lib/cloud-layer";
+import { createConfetti, stepConfetti } from "@/lib/confetti";
 import { placeClouds } from "@/lib/clouds";
 import { watchContext } from "@/lib/context-watch";
 import { drawOrder, type Item } from "@/lib/draw-order";
 import { FLY_BY, FLY_BY_SKY, flyByClarity, labelProgress, placeFlyBys, type FlyByPlacement } from "@/lib/fly-by";
-import { RIM_COLOR, disposeObject, loadCouple as defaultLoadCouple, type LoadedCouple } from "@/lib/flyers";
+import { RIM_COLOR, disposeObject, loadCouple as defaultLoadCouple, measureStance, standUpright, type LoadedCouple, type Stance } from "@/lib/flyers";
+import { createLastCloud } from "@/lib/last-cloud";
 import { createMemoryCard, type MemoryCard } from "@/lib/memory-card";
 import { memoryDepth, placeMemories, type Slot } from "@/lib/memory-layout";
 import { baseTilt, flyersPop, lineProgress, popOut } from "@/lib/pop-out";
@@ -32,6 +37,7 @@ import { createSea, moodColours, seaStrength } from "@/lib/sea";
 import { cloudTint, skyLayers, skyStopsOf } from "@/lib/sky";
 import { createStardust } from "@/lib/stardust";
 import { createTexturePool } from "@/lib/textures";
+import type { Spin } from "@/lib/spin";
 import { phaseOf, scheduleOf, type Span, type Timeline } from "@/lib/timeline";
 
 /** The slice of WebGLRenderer we use, so tests can supply a fake. */
@@ -56,6 +62,8 @@ export type StageOptions = {
    * and make a new one.
    */
   onContextFailed?: () => void;
+  /** Her spin in the Celebration (lib/spin.ts), moved on once a frame; without it the Flyers only face her. */
+  spin?: Pick<Spin, "step">;
 };
 
 export type Stage = {
@@ -66,6 +74,11 @@ export type Stage = {
   readonly stardust: Object3D;
   /** The Sea (water, horizon glow, wake and spray); it has its own layer, behind everything else. */
   readonly sea: Object3D;
+  /** In the Celebration: the soft round shadow under the standing Flyers, and the Confetti round them (both drawn with them). */
+  readonly shadow: Object3D;
+  readonly confetti: Object3D;
+  /** The last Cloud's own little world (lib/last-cloud.ts), drawn over everything while the Flyers rise into it. */
+  readonly lastCloud: Object3D;
   /** The camera, which the camera rig moves every frame (see lib/camera-rig.ts). */
   readonly camera: PerspectiveCamera;
   /** One object per Memory, in order (hidden unless that Memory is on screen). */
@@ -95,6 +108,11 @@ const BURST_SPAN = 0.04;
 /** The camera never gets nearer to the world than this, and sees far enough for the Sea's horizon. */
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 1000;
+/** How far the Flyers rise into the last Cloud, in Flyer heights. */
+const LAST_CLOUD_RISE = 1.2;
+/** The shadow under the standing Flyers: how wide (each way, in Flyer heights) and how dark at its middle, at the bottom of their bob. */
+const SHADOW_RADIUS = 0.42;
+const SHADOW_STRENGTH = 0.32;
 
 const smooth = (t: number) => {
   const c = Math.min(1, Math.max(0, t));
@@ -117,12 +135,14 @@ const defaultLoadPhoto = async (src: string): Promise<Texture> => {
 /**
  * The transparent WebGL layer with the Sky: the Sea in Year 2 (it falls away as the camera climbs out of it in Year 3),
  * Clouds at several depths, the Memories as pink-framed planes, and the Flyers with their pink trail and Stardust.
+ * At the end, the Celebration: the Flyers rise into the last Cloud, and come out standing full size on their shadow,
+ * spun by her, with the Confetti round them (the light-blush backdrop behind is the DOM's, components/Sky.tsx).
  * Rendering is driven by the caller (the shared ticker); this module never starts its own animation loop. Returns null
  * if WebGL is unavailable.
  */
 export function createStage(container: HTMLElement, options: StageOptions, deps: StageDeps = {}): Stage | null {
   const { createRenderer = defaultRenderer, loadCouple = defaultLoadCouple, loadPhoto = defaultLoadPhoto } = deps;
-  const { memories, timeline, onContextFailed } = options;
+  const { memories, timeline, onContextFailed, spin } = options;
 
   const canvas = document.createElement("canvas");
   container.appendChild(canvas);
@@ -165,6 +185,14 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
   const sea = createSea();
   scene.add(sea.group);
 
+  // The Celebration: a soft round shadow under the standing Flyers, the Confetti round them, and the last Cloud over everything.
+  const shadow = createShadow();
+  shadow.mesh.visible = false;
+  scene.add(shadow.mesh);
+  const confetti = createConfetti();
+  scene.add(confetti.mesh);
+  const lastCloud = createLastCloud();
+
   // A dim, flat copy of the Flyers turned upside down below the water: their reflection. Drawn with them.
   const reflectionMaterial = new MeshBasicMaterial({ color: REFLECTION_COLOR, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide });
   const reflectionRig = new Group();
@@ -185,9 +213,12 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
   const flyByOf = new Map<number, number>(timeline.flyBys.map((f, k) => [f.index, k]));
   /** The haze a Fly-by uses: it fades sooner once passed in the open Sky, where it drops towards the Flyers' heads instead of swelling towards the camera. */
   const hazeOf = timeline.flyBys.map((f) => (f.over === "sea" ? FLY_BY : FLY_BY_SKY));
+  /** The heart of the last Cloud: from here on the Celebration's world shows. */
+  const heart = lastCloudHeart(timeline.celebration);
 
   let route: FittedRoute = routeForAspect(1, schedule);
-  let cameraRig: CameraRig = createCameraRig({ route, blend: dive, turnAround });
+  let cameraRig: CameraRig = createCameraRig({ route, blend: dive, turnAround, celebration: { heart, aspect: 1 } });
+  let stand = celebrationStage(route, heart);
   let slots: Slot[] = [];
   let placements: FlyByPlacement[] = [];
   let clouds: CloudLayer | null = null;
@@ -203,16 +234,23 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
   let wantedKey = "";
 
   let model: Object3D | null = null;
+  /** The couple measured standing (lib/flyers.ts), so the Celebration can stand them on the floor at full size. */
+  let stance: Stance | null = null;
   let flyersLoaded = false;
   let disposed = false;
   let clock = 0;
   let lastProgress = 0;
+  /** Her spin angle shown now, and the seconds since the Confetti burst (null: it has not, or has faded away): both move by time, so they are moved on in `update`. */
+  let spinAngle = 0;
+  let confettiSince: number | null = null;
 
   /** Everything that depends on the screen's shape: the route, the camera, where the Memories hang, and where the Clouds go. */
   const relayout = (aspect: number) => {
     layoutAspect = aspect;
     route = routeForAspect(aspect, schedule);
-    cameraRig = createCameraRig({ route, blend: dive, turnAround });
+    cameraRig = createCameraRig({ route, blend: dive, turnAround, celebration: { heart, aspect } });
+    stand = celebrationStage(route, heart);
+    lastCloud.resize(aspect);
     // Only the Pop-out Memories need a place that keeps the Flyers off their handwritten line; a Fly-by is placed by the camera.
     const popOuts = memories.map((_, i) => i).filter((i) => !flyByOf.has(i));
     const popSlots = placeMemories({ aspect, memories: popOuts.map((i) => memories[i]), route, spans: popOuts.map((i) => timeline.memories[i]) });
@@ -249,6 +287,7 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
         return;
       }
       model = loaded;
+      stance = measureStance(loaded); // before it joins the rig: the stance is in the rig's own units
       rig.add(loaded);
       reflectionModel = loaded.clone(true);
       reflectionModel.traverse((o) => {
@@ -283,6 +322,7 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
 
   const draw = (progress: number) => {
     if (contextWatch.lost) return; // nothing to draw into until the browser gives the context back
+    const view = celebrationView(timeline.celebration, progress);
 
     // Camera: fixed (drifting a few degrees) until the dive, then behind the Flyers, then in front of them from the Turn-around on (see lib/camera-rig.ts).
     const cam = cameraRig.cameraAt(progress);
@@ -295,16 +335,30 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
 
     // Flyers.
     const p = route.poseAt(progress);
-    rig.position.set(p.x, p.y, p.z);
-    rig.rotation.set(p.roll, p.yaw, p.pitch);
     // The Flyers spring up on the left once the first title has finished writing (and shrink away if she scrolls back).
     const pop = flyersPop(phaseOf(timeline.flyersPop, progress));
-    rig.scale.setScalar(route.flyerHeight * pop.scale);
-    // A gentle bob so they feel alive between scrolls.
-    if (model) model.position.y = Math.sin(clock * 2.1) * 0.025;
+    if (view.inside) placeStanding();
+    else {
+      // Flying; at the end they rise into the last Cloud, standing up as they go.
+      rig.position.set(p.x, p.y + view.rise * LAST_CLOUD_RISE * route.flyerHeight, p.z);
+      rig.rotation.set(p.roll, p.yaw, p.pitch);
+      rig.scale.setScalar(route.flyerHeight * pop.scale);
+      if (model) {
+        standUpright(model, view.upright);
+        // A gentle bob so they feel alive between scrolls.
+        model.position.set(0, Math.sin(clock * 2.1) * 0.025, 0);
+      }
+    }
     toward.set(cam.position[0] - p.x, cam.position[1] - p.y, cam.position[2] - p.z).normalize();
-    trail.update(route, progress, toward);
-    stardust.update(route, progress, clock, timeline.flyersPop, [toward.x, toward.y, toward.z]);
+    trail.update(route, progress, toward, view.trail);
+    stardust.update(route, progress, clock, timeline.flyersPop, [toward.x, toward.y, toward.z], view.trail);
+    confetti.update(view.inside ? confettiSince : null, view.confetti, {
+      centre: cam.target,
+      distance: Math.hypot(cam.position[0] - cam.target[0], cam.position[1] - cam.target[1], cam.position[2] - cam.target[2]),
+      tanHalfFov: Math.tan((CAMERA.fov / 2) * (Math.PI / 180)),
+      aspect: camera.aspect,
+      unit: route.flyerHeight,
+    });
 
     // The Sea, its mood, and the Flyers' reflection in it.
     // It falls away as the camera climbs out of Year 2; once it is gone it is not drawn at all.
@@ -321,7 +375,7 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
       levelAt: timeline.levelAt,
     });
     let reflecting = false;
-    if (seaShowing && route.sea && reflectionModel && model) {
+    if (seaShowing && !view.inside && route.sea && reflectionModel && model) {
       const above = (p.y - route.sea.y) / route.flyerHeight;
       const opacity = REFLECTION_STRENGTH * strength * pop.scale * (1 - smooth(above / 5));
       reflectionMaterial.opacity = opacity;
@@ -372,34 +426,38 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
     cards.forEach((card, i) => card.setPhoto(photos.get(i)));
 
     // Draw: the Sea first, behind everything; then sort Clouds, Memories and the Flyers (see lib/draw-order.ts) and paint layer by layer.
+    // In the Celebration there is only the one layer: the Flyers with their shadow and the Confetti, on the DOM's backdrop.
     renderer.clear();
-    if (seaShowing) {
+    if (seaShowing && !view.inside) {
       sea.group.visible = true;
       renderer.clearDepth();
       renderer.render(scene, camera);
       sea.group.visible = false;
     }
-    const puffs = clouds ? clouds.update(progress, cloudTint(progress, skyStops)) : [];
+    const tint = cloudTint(progress, skyStops);
+    const puffs = clouds && !view.inside ? clouds.update(progress, tint) : [];
     const items: Item[] = puffs.map((q) => {
       const at = clouds!.sprites[q.id].position;
       return { kind: "puff", id: q.id, z: nearness(cam, at.x, at.y, at.z) };
     });
     cards.forEach((card, i) => {
-      if (!shown[i]) return;
+      if (!shown[i] || view.inside) return;
       const at = card.root.position;
       items.push({ kind: "memory", id: i, z: nearness(cam, at.x, at.y, at.z), byDepth: flyByOf.has(i) });
     });
-    if (flyersLoaded && pop.visible) items.push({ kind: "flyers", z: nearness(cam, rig.position.x, rig.position.y, rig.position.z) });
+    if ((flyersLoaded && pop.visible) || view.inside) items.push({ kind: "flyers", z: nearness(cam, rig.position.x, rig.position.y, rig.position.z) });
 
     for (const layer of drawOrder(items)) {
       const show = (on: boolean) => {
         if (layer.kind === "puffs") for (const id of layer.ids) clouds!.sprites[id].visible = on;
         else if (layer.kind === "memory") cards[layer.id].root.visible = on;
         else {
-          rig.visible = on;
-          trail.mesh.visible = on;
-          stardust.points.visible = on;
+          rig.visible = on && flyersLoaded;
+          trail.mesh.visible = on && !view.inside;
+          stardust.points.visible = on && !view.inside;
           reflectionRig.visible = on && reflecting;
+          shadow.mesh.visible = on && view.inside;
+          confetti.mesh.visible = on && confetti.showing;
         }
       };
       show(true);
@@ -407,6 +465,33 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
       renderer.render(scene, camera);
       show(false);
     }
+
+    // The last Cloud, over everything, while the Flyers rise into it and the world changes behind it.
+    if (lastCloud.update(view, tint)) {
+      renderer.clearDepth();
+      renderer.render(lastCloud.scene, lastCloud.camera);
+    }
+  };
+
+  /**
+   * The Flyers in the Celebration: standing upright on the floor of the stage, full size (scaled from their measured
+   * stance to `STANDING.height`, and smaller if they would reach out further than the camera allows for), turned by her
+   * spin about the upright line through their middle, and hovering in a slow bob above their shadow, which softens a
+   * little as they rise.
+   */
+  const placeStanding = () => {
+    const h = route.flyerHeight;
+    const size = stance && stance.height > 1e-6 ? Math.min(STANDING.height / stance.height, stance.reach > 1e-6 ? STANDING.reach / stance.reach : Infinity) : 1;
+    const lift = 0.5 - 0.5 * Math.cos((2 * Math.PI * clock) / STANDING.bobSeconds); // 0 at the bottom of the bob, 1 at the top
+    rig.position.set(stand.x, stand.floor + (STANDING.hover + STANDING.bob * lift) * h, stand.z);
+    // Facing her (they are built facing +x), then turned by her spin.
+    rig.rotation.set(0, -Math.PI / 2 + spinAngle, 0);
+    rig.scale.setScalar(h * size);
+    if (model) {
+      standUpright(model, 1);
+      model.position.set(-(stance?.axis.x ?? 0), -(stance?.floor ?? 0), -(stance?.axis.z ?? 0));
+    }
+    shadow.place(stand.x, stand.floor, stand.z, SHADOW_RADIUS * h * (1 + 0.08 * lift), SHADOW_STRENGTH * (1 - 0.25 * lift));
   };
 
   return {
@@ -414,6 +499,9 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
     trail: trail.mesh,
     stardust: stardust.points,
     sea: sea.group,
+    shadow: shadow.mesh,
+    confetti: confetti.mesh,
+    lastCloud: lastCloud.scene,
     camera,
     memories: cards.map((c) => c.root),
     ready,
@@ -439,6 +527,10 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
       if (disposed) return;
       clock += dt;
       lastProgress = progress;
+      // The parts of the Celebration that move by time: her spin and the Confetti.
+      const view = celebrationView(timeline.celebration, progress);
+      spinAngle = spin ? spin.step(dt, view.spinWeight) : 0;
+      confettiSince = stepConfetti(confettiSince, view, dt);
       draw(progress);
     },
 
@@ -454,6 +546,9 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
       trail.dispose();
       stardust.dispose();
       sea.dispose();
+      shadow.dispose();
+      confetti.dispose();
+      lastCloud.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
@@ -487,8 +582,8 @@ function createTrail() {
 
   return {
     mesh,
-    /** `toCamera` is the direction from the Flyers to the camera: the ribbon lies across it, so it always shows its width. */
-    update(route: FittedRoute, progress: number, toCamera: Vector3) {
+    /** `toCamera` is the direction from the Flyers to the camera: the ribbon lies across it, so it always shows its width. `strength` (0 to 1) fades it all. */
+    update(route: FittedRoute, progress: number, toCamera: Vector3, strength = 1) {
       const flyerHeight = route.flyerHeight;
       for (let i = 0; i < n; i++) {
         const u = i / (n - 1); // 0 at the Flyers, 1 at the far end of the trail
@@ -502,11 +597,62 @@ function createTrail() {
         const half = flyerHeight * 0.1 * (1 - u);
         positions.set([point.x + side.x * half, point.y + side.y * half, point.z + side.z * half], i * 6);
         positions.set([point.x - side.x * half, point.y - side.y * half, point.z - side.z * half], i * 6 + 3);
-        const alpha = 0.85 * (1 - u) * (1 - u);
+        const alpha = 0.85 * (1 - u) * (1 - u) * strength;
         for (const v of [i * 2, i * 2 + 1]) colors.set([1, 0.3, 0.58, alpha], v * 4);
       }
       geometry.attributes.position.needsUpdate = true;
       geometry.attributes.color.needsUpdate = true;
+    },
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+    },
+  };
+}
+
+/* ---------- Shadow: the soft round shadow under the Flyers standing in the Celebration ---------- */
+
+const shadowVertex = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+const shadowFragment = /* glsl */ `
+uniform vec3 uColour;
+uniform float uStrength;
+varying vec2 vUv;
+void main() {
+  float r = length(vUv * 2.0 - 1.0);
+  float a = uStrength * pow(1.0 - smoothstep(0.0, 1.0, r), 1.6);
+  if (a < 0.003) discard;
+  gl_FragColor = vec4(uColour, a);
+}
+`;
+
+function createShadow() {
+  const geometry = new PlaneGeometry(2, 2);
+  const material = new ShaderMaterial({
+    // A deep rose, not grey, so it sits softly on the blush backdrop.
+    uniforms: { uColour: { value: [0.45, 0.13, 0.27] }, uStrength: { value: 0 } },
+    vertexShader: shadowVertex,
+    fragmentShader: shadowFragment,
+    transparent: true,
+    depthWrite: false,
+  });
+  const mesh = new Mesh(geometry, material);
+  mesh.name = "shadow";
+  mesh.rotation.x = -Math.PI / 2; // lying on the floor
+  mesh.renderOrder = -1; // under the Flyers and the Confetti
+  return {
+    mesh,
+    /** Lays it on the floor at (x, floor, z), `radius` each way, `strength` dark at its middle. */
+    place(x: number, floor: number, z: number, radius: number, strength: number) {
+      mesh.position.set(x, floor, z);
+      mesh.scale.set(radius, radius, 1);
+      material.uniforms.uStrength.value = strength;
     },
     dispose() {
       geometry.dispose();

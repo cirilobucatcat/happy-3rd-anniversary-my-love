@@ -1,6 +1,6 @@
 # Spec: Happy 3rd Year, My Love
 
-Status: draft v5, 2026-12-03 (adds the Celebration after the Letter: the Flyers standing full size on a light-blush backdrop, spun by dragging, with Confetti and the Closing line on top; the Letter gains a Sign-off; work now 9 slices). v4, 2026-11-09, added the Sea and the camera that follows the Flyers.
+Status: draft v5, 2026-12-03; the Celebration is built (ticket 09, 2026-12-03). v5 added the Celebration after the Letter: the Flyers standing full size on a light-blush backdrop, spun by dragging, with Confetti and the Closing line on top; the Letter gains a Sign-off; work now 9 slices. v4, 2026-11-09, added the Sea and the camera that follows the Flyers.
 Supersedes `ARCHITECTURE.md` where they differ (3D Flyers, GSAP kept, Next.js, the length target). Tickets are in `issues/`.
 
 ## Problem
@@ -15,7 +15,7 @@ A single scroll-driven page. A pink 3D sky changes mood with the Chapters and is
 2. **Year 2 (the Sea):** the Flyers dive through a Cloud down to the Sea and skim it like Iron Man while the camera follows behind them (the Chase camera). Each Month's photo hangs beside their route, lost in a pink haze until they pass it, then comes clear and fades away behind them.
 3. **Year 3 (the Face-on climb):** the Flyers pull up, swing round inside a Cloud and climb straight up facing her, with the camera in front of them. Pictures stream down past as they rise into a starry rose sky, and they stop face on below the Letter.
 
-It ends with a letter, then the **Celebration**: the card lifts away, the Flyers rise into one last Cloud and come out standing upright and full size on a plain light-blush backdrop, "Happy 3rd Year Anniversary, my love." writes itself on above them, Confetti bursts out, and she can drag to spin them round. One self-paced pass takes about 5.8 minutes, about 6.1 once the Celebration is built (ticket 09); it was about 4 before the Months were added.
+It ends with a letter, then the **Celebration**: the card lifts away, the Flyers rise into one last Cloud and come out standing upright and full size on a plain light-blush backdrop, "Happy 3rd Year Anniversary, my love." writes itself on above them, Confetti bursts out, and she can drag to spin them round. One self-paced pass takes about 6 minutes with the Celebration (it was about 5.8 before it, and about 4 before the Months were added).
 
 ## Terms
 
@@ -47,7 +47,7 @@ Full definitions live in `GLOSSARY.md`.
   - The **Turn-around** moves to the end of Year 2 (pull up out of the Sea, swing round inside a Cloud); the one before the Letter is removed. Year 3 is a straight **Face-on climb** with a slight sway and the camera in front, ending with the Flyers stopped face on below the Letter. The Letter section is unchanged.
   - Sky moods follow the Chapters: dawn pink (How we met), bright day (Year 1), day turning to sunset over the Sea (Year 2), sunset into starry deep rose (Year 3, stars arriving during the climb).
   - The **Wiggle is removed everywhere**. Year titles and dates write during the dive and the Turn-around.
-- **The Celebration (2026-12-03, grilled with the Creator, ticket 09):**
+- **The Celebration (2026-12-03, grilled with the Creator, built in ticket 09):**
   - A new last moment after the Letter, reached by scrolling on, and reversed by scrolling back. The card lifts away (0.6 screens), the Flyers rise into one last Cloud (1.0), and everything switches while they are veiled.
   - The Flyers come out **standing upright** (the 30° lean undone), full size head to shoes, facing her, hovering with a slow bob above a soft shadow. Their trail and Stardust are gone.
   - A **separate, plain light-blush backdrop** (pale pink at the bottom to soft rose at the top) replaces the Sky: no Clouds, stars or Sea.
@@ -56,8 +56,9 @@ Full definitions live in `GLOSSARY.md`.
   - **Spin**: a horizontal drag (finger or mouse) turns the Flyers like a turntable, with a little momentum; no zoom or tilt; a slow turn of their own when she is not touching them; vertical swipes still scroll. A quiet "drag to spin us ↔" hint shows until her first drag.
   - The Day counter and the Progress cue fade out; the Sound button stays.
   - Plain list: after the Letter, the Closing line above a still picture of the Flyers standing, made once from `couple.glb`.
+  - As built: the last Cloud is drawn over the whole screen (the Flyers rise into it and it closes from the top), and the switch to the backdrop, the Celebration camera and the upright pose happens at its heart, while it covers everything. The Flyers stand at the end of the Year 3 climb, so nothing else moves. The camera is level, in front of them, and frames the whole turning couple (whatever way they face) below the Closing line: on a phone the width decides their size (about a third of the screen's height), on a laptop the height (a little under half). The spin angle eases back to facing her across the second half of the Cloud. The still picture is `public/celebration/flyers.png`, made by `npm run make-celebration-still` in headless Edge, Chrome or Chromium.
 - Phone first (iPhone 15, Safari), must also work on a laptop.
-- Self-paced scrolling, about 5.8 minutes (agreed 2026-11-09, up from about 4). Layout: Intro 0.7 screens, four Chapter titles 2.0 each (8.0), How we met 3 Memories and Year 1 12 Memories at 1.2 screens each (18.0), Year 2 and Year 3 24 Fly-by Memories at 0.8 each (19.2), and the Letter section about 7.8, so the page is about 54 screens long. At a relaxed 6.5 seconds a screen that is about 5.8 minutes, with each Pop-out Memory about 8 seconds, each Fly-by about 5, and the Letter section about a minute. A longer Letter simply scrolls for longer (about 28 words a screen, within limits). `?debug` shows the estimate; the pace and the layout are `RELAXED_SECONDS_PER_SCREEN` and `SCREENS` in `lib/timeline.ts`. (Before 2026-11-09 the page was about 38 screens, about 4 minutes, with 18 Memories at 1.2 screens.) Ticket 09 moves the Closing line and its hold (1.3) out of the Letter, adds the Sign-off (0.6) to it, and adds the Celebration (2.9), so the page becomes about 56.2 screens and about 6.1 minutes.
+- Self-paced scrolling, about 5.8 minutes (agreed 2026-11-09, up from about 4). Layout: Intro 0.7 screens, four Chapter titles 2.0 each (8.0), How we met 3 Memories and Year 1 12 Memories at 1.2 screens each (18.0), Year 2 and Year 3 24 Fly-by Memories at 0.8 each (19.2), and the Letter section about 7.8, so the page is about 54 screens long. At a relaxed 6.5 seconds a screen that is about 5.8 minutes, with each Pop-out Memory about 8 seconds, each Fly-by about 5, and the Letter section about a minute. A longer Letter simply scrolls for longer (about 28 words a screen, within limits). `?debug` shows the estimate; the pace and the layout are `RELAXED_SECONDS_PER_SCREEN` and `SCREENS` in `lib/timeline.ts`. (Before 2026-11-09 the page was about 38 screens, about 4 minutes, with 18 Memories at 1.2 screens.) Ticket 09 moved the Closing line and its hold (1.3) out of the Letter, added the Sign-off (0.6) to it, and added the Celebration (2.9). With the placeholder Letter (92 words) the page is now about 55.3 screens and 6.0 minutes; the planned 56.2 screens and 6.1 minutes assumed a 110-word Letter.
 - Placeholder photos until real ones are supplied: 39 (3 for How we met, 12 for each Year).
 - Placeholder dates: Day 1 is 2024-02-14 and the Anniversary is 2027-02-14, which is Day 1,097 (it spans the 2024-02-29 leap day). The user said "Feb 14 for now" without a year; the years are inferred because Feb 14, 2026 has already passed. From 2026-11-07 the Anniversary is 99 days away. Day 1 is the day they became a couple, confirmed by the user.
 - GSAP + ScrollTrigger are kept.
@@ -205,7 +206,7 @@ Open, made-up, shiny rose-pink water that mirrors the Sky above it, with a glowi
 
 - Each Chapter opens with a large title and date. Memories have deep rose-pink bevelled frames with a cream mat, a slight tilt in Pop-out, a handwritten line under them (a Caption in How we met, a Month label in each Year), and alternate left and right (about 70% width and staggered on phones).
 - Write-on (stroke-by-stroke, scroll-driven) is used for Captions, Month labels, Chapter titles, the Letter's greeting and Sign-off, and the Closing line. The Letter body appears line by line in the same script. The Day counter stays plain digits. The single-line cursive font is the EMS Allure stroke font built in ticket 03.
-- The letter is on a cream paper card and ends with the Sign-off. The page ends with the Celebration and its Closing line, "Happy 3rd Year Anniversary, my love." (ticket 09; until then the card ends with "Happy 3rd anniversary, my love.").
+- The letter is on a cream paper card and ends with the Sign-off. The page ends with the Celebration and its Closing line, "Happy 3rd Year Anniversary, my love." (built in ticket 09; before it the card ended with "Happy 3rd anniversary, my love.").
 
 ### Accessibility and fallbacks
 

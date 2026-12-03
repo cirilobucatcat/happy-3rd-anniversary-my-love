@@ -1,7 +1,8 @@
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { CHAPTERS } from "@/content/memories";
-import { CAMERA_DRIFT, createCameraRig, type CameraState } from "@/lib/camera-rig";
+import { CAMERA_DRIFT, celebrationStage, createCameraRig, type CameraState } from "@/lib/camera-rig";
+import { STANDING, celebrationView, closingLineBottom, lastCloudHeart } from "@/lib/celebration";
 import { CAMERA, routeForAspect } from "@/lib/route";
 import { buildTimeline, scheduleOf } from "@/lib/timeline";
 
@@ -9,11 +10,14 @@ const timeline = buildTimeline(CHAPTERS);
 const schedule = scheduleOf(timeline);
 const dive = timeline.passes[1];
 const turnAround = timeline.passes[2];
+/** The heart of the last Cloud, where the camera switches to the Celebration, and the end of the Letter just before the Cloud. */
+const heart = lastCloudHeart(timeline.celebration);
+const letterEnd = timeline.celebration.cloud.from;
 const ASPECTS = [390 / 844, 1440 / 900];
 
 const setup = (aspect: number) => {
   const route = routeForAspect(aspect, schedule);
-  return { route, rig: createCameraRig({ route, blend: dive, turnAround }), h: route.flyerHeight };
+  return { route, rig: createCameraRig({ route, blend: dive, turnAround, celebration: { heart, aspect } }), h: route.flyerHeight };
 };
 
 /** The camera as three.js would hold it, so we can ask where the Flyers land on the screen. */
@@ -112,8 +116,8 @@ describe.each(ASPECTS)("cameraAt (aspect %f)", (aspect) => {
       }
     });
 
-    it("comes to rest with the Flyers at the end, and holds still", () => {
-      expect(rig.cameraAt(schedule.restAt)).toEqual(rig.cameraAt(1));
+    it("comes to rest with the Flyers under the Letter, and holds still to its end", () => {
+      expect(rig.cameraAt(schedule.restAt)).toEqual(rig.cameraAt(letterEnd));
     });
 
     it("is a pure function of progress, so scrolling back up retraces it", () => {
@@ -180,7 +184,7 @@ describe.each(ASPECTS)("cameraAt (aspect %f)", (aspect) => {
   });
 
   describe("face-on mode, from the Turn-around on (the Face-on climb)", () => {
-    const climb = sweep(turnAround.to, 1, 80);
+    const climb = sweep(turnAround.to, letterEnd, 80);
     const rest = timeline.rest;
 
     it("is in front of the Flyers on the +z side, above them, looking at them", () => {
@@ -236,9 +240,9 @@ describe.each(ASPECTS)("cameraAt (aspect %f)", (aspect) => {
     });
 
     it("ends with the Flyers at rest, face on, low enough that the whole Letter card sits clear above their heads", () => {
-      expect(rig.cameraAt(schedule.restAt)).toEqual(rig.cameraAt(1));
-      const end = rig.cameraAt(1);
-      const f = route.poseAt(1);
+      expect(rig.cameraAt(schedule.restAt)).toEqual(rig.cameraAt(letterEnd));
+      const end = rig.cameraAt(letterEnd);
+      const f = route.poseAt(letterEnd);
       const centre = screenOf(end, aspect, f);
       const top = screenOf(end, aspect, { ...f, y: f.y + 0.5 * h });
       const bottom = screenOf(end, aspect, { ...f, y: f.y - 0.5 * h });
@@ -301,6 +305,59 @@ describe.each(ASPECTS)("cameraAt (aspect %f)", (aspect) => {
       rig.cameraAt(turnAround.to + 0.05);
       expect(rig.cameraAt(mid)).toEqual(there);
       expect(rig.cameraAt(turnAround.from - 0.01).mode).toBe("chase");
+    });
+  });
+
+  describe("Celebration mode, from the heart of the last Cloud on", () => {
+    const { cloud } = timeline.celebration;
+    const stage = celebrationStage(route, heart);
+    const tall = (STANDING.hover + STANDING.bob + STANDING.height) * h;
+    const reach = STANDING.reach * h;
+    /** Points round the space the standing couple can fill, whichever way she has spun them and wherever they are in their bob. */
+    const envelope = Array.from({ length: 24 }, (_, k) => (k / 24) * 2 * Math.PI).flatMap((a) =>
+      [0, tall].map((y) => ({ x: stage.x + reach * Math.sin(a), y: stage.floor + y, z: stage.z + reach * Math.cos(a) })),
+    );
+
+    it("stays face on through the Letter and into the last Cloud, and switches only at its heart, while the Cloud covers the screen", () => {
+      expect(rig.cameraAt(heart - 1e-6).mode).toBe("face-on");
+      expect(rig.cameraAt(heart).mode).toBe("celebration");
+      expect(celebrationView(timeline.celebration, heart - 1e-6).veil).toBe(1);
+      expect(celebrationView(timeline.celebration, heart).veil).toBe(1);
+    });
+
+    it("frames the whole couple standing, head to shoes, below the Closing line and above the spin hint, whichever way they are turned", () => {
+      const state = rig.cameraAt(1);
+      const lineBottom = 1 - 2 * closingLineBottom(aspect); // on the screen's own scale, -1 at the bottom to 1 at the top
+      for (const point of envelope) {
+        const s = screenOf(state, aspect, point);
+        expect(s.inFront).toBe(true);
+        expect(Math.abs(s.x)).toBeLessThan(0.95);
+        expect(s.y).toBeLessThan(lineBottom);
+        expect(s.y).toBeGreaterThan(-0.82);
+      }
+    });
+
+    it("shows them full size: their height fills a good share of the screen, more on a laptop, where the width allows it", () => {
+      const state = rig.cameraAt(1);
+      const feet = screenOf(state, aspect, { x: stage.x, y: stage.floor, z: stage.z });
+      const head = screenOf(state, aspect, { x: stage.x, y: stage.floor + STANDING.height * h, z: stage.z });
+      const share = (head.y - feet.y) / 2;
+      expect(share).toBeGreaterThan(aspect < 1 ? 0.25 : 0.4);
+      expect(Math.abs(feet.x)).toBeLessThan(1e-6); // in the middle
+    });
+
+    it("looks at them face on and level, from in front (the +z side)", () => {
+      const state = rig.cameraAt(1);
+      expect(state.position[2]).toBeGreaterThan(stage.z + 2 * h);
+      expect(state.position[0]).toBeCloseTo(stage.x, 9);
+      expect(state.target[0]).toBeCloseTo(stage.x, 9);
+      expect(state.target[1]).toBeCloseTo(state.position[1], 9);
+      expect(state.roll).toBe(0);
+    });
+
+    it("holds still through the whole Celebration", () => {
+      expect(rig.cameraAt(cloud.to)).toEqual(rig.cameraAt(1));
+      expect(rig.cameraAt(heart)).toEqual(rig.cameraAt(1));
     });
   });
 });

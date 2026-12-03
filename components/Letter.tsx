@@ -6,7 +6,7 @@ import { LETTER } from "@/content/memories";
 import { PINYON } from "@/lib/fonts/pinyon";
 import { letterView, liftFor } from "@/lib/letter";
 import { subscribe } from "@/lib/scroll";
-import type { Timeline } from "@/lib/timeline";
+import { phaseOf, type Timeline } from "@/lib/timeline";
 import { layoutText } from "@/lib/write-on";
 
 /**
@@ -16,8 +16,8 @@ import { layoutText } from "@/lib/write-on";
  */
 const BODY_EM = 11.2;
 
-/** The Closing line is written larger than the body and wraps at this many (larger) ems: "Happy 3rd anniversary," then "my love.". */
-const CLOSING_EM = 10.2;
+/** The Sign-off is a short line, written a little larger than the body; it wraps only if the Creator's words run long. */
+const SIGN_OFF_EM = 9;
 
 /** What a screen reader calls the Letter. */
 const LETTER_LABEL = "A letter for you";
@@ -29,6 +29,10 @@ const PAD_Y = 80;
 const BELOW_BASELINE = 0.5;
 /** Room kept under the newest line when a long Letter slides up, in pixels. */
 const LIFT_MARGIN = 18;
+/** How far past the top of the screen the card goes when it lifts away for the Celebration, in pixels (its shadow included). */
+const AWAY_MARGIN = 60;
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** One paragraph of the body laid out as lines of real Pinyon letters. */
 function useParagraphs() {
@@ -51,8 +55,9 @@ function useParagraphs() {
 
 /**
  * The Letter on a cream paper card, in the deep-rose Sky. The card rises, the greeting writes itself on, the body
- * comes in line by line in the same script, and the Closing line writes itself last and stays on screen. A Letter
- * too long to fit slides up inside the card so the newest line is always in view. It sits in the top of the screen,
+ * comes in line by line in the same script, and the Sign-off writes itself last. A Letter too long to fit slides up
+ * inside the card so the newest line is always in view. Scrolling on, the card lifts off the top of the screen for the
+ * Celebration (and comes back down if she scrolls back). It sits in the top of the screen,
  * above where the Flyers settle: lib/route.ts ends them about three quarters of the way down, and `.letter-window` in
  * globals.css keeps the card's bottom edge well above that. Change one and look at the other.
  */
@@ -63,12 +68,14 @@ export default function Letter({ timeline }: { timeline: Timeline }) {
   const textWindow = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   const greeting = useRef<HTMLDivElement>(null);
-  const closing = useRef<HTMLDivElement>(null);
+  const signOff = useRef<HTMLDivElement>(null);
   const svgs = useRef<(SVGSVGElement | null)[]>([]);
   const lines = useRef<(SVGGElement | null)[]>([]);
-  /** Where each piece ends (greeting, every line, Closing line), in pixels from the top of the text. */
+  /** Where each piece ends (greeting, every line, Sign-off), in pixels from the top of the text. */
   const bottoms = useRef<number[]>([]);
   const windowHeight = useRef(0);
+  /** How far the card must rise to be wholly off the top of the screen, in pixels. */
+  const awayDistance = useRef(0);
 
   // Measure where each piece ends, now and whenever the card changes size (rotation, the phone toolbar, a resize).
   useLayoutEffect(() => {
@@ -88,14 +95,17 @@ export default function Letter({ timeline }: { timeline: Timeline }) {
           out.push(box.top - top + (baseline + BELOW_BASELINE * PINYON.unitsPerEm) * scale);
         }
       });
-      out.push(bottomOf(closing.current));
+      out.push(bottomOf(signOff.current));
       bottoms.current = out;
       windowHeight.current = textWindow.current.clientHeight;
+      // The card's own layout box (offsets ignore its transform), from the top of the fixed Letter layer.
+      if (card.current) awayDistance.current = card.current.offsetTop + card.current.offsetHeight + AWAY_MARGIN;
     };
     measure();
     const observer = new ResizeObserver(measure);
     if (textWindow.current) observer.observe(textWindow.current);
     if (column.current) observer.observe(column.current);
+    if (card.current) observer.observe(card.current);
     return () => observer.disconnect();
   }, [paragraphs]);
 
@@ -103,14 +113,16 @@ export default function Letter({ timeline }: { timeline: Timeline }) {
     let last = "";
     return subscribe((progress) => {
       const view = letterView(timeline.letter, progress, lineCount);
+      const away = smooth(phaseOf(timeline.celebration.cardAway, progress));
       const el = card.current;
       if (!el) return;
 
       el.style.opacity = String(view.card);
-      el.style.visibility = view.card > 0 ? "visible" : "hidden";
-      el.style.transform = `translateY(${((1 - view.card) * 44).toFixed(1)}px) rotate(-0.6deg)`;
+      el.style.visibility = view.card > 0 && away < 1 ? "visible" : "hidden";
+      const y = (1 - view.card) * 44 - away * awayDistance.current;
+      el.style.transform = `translateY(${y.toFixed(1)}px) rotate(-0.6deg)`;
 
-      const reveals = [view.greeting, ...view.lines, view.closing];
+      const reveals = [view.greeting, ...view.lines, view.signOff];
       const lift = liftFor(bottoms.current, reveals, windowHeight.current, LIFT_MARGIN);
       const key = `${view.card.toFixed(3)}|${reveals.map((r) => r.toFixed(3)).join(",")}|${lift.toFixed(1)}`;
       if (key === last) return;
@@ -166,8 +178,8 @@ export default function Letter({ timeline }: { timeline: Timeline }) {
                 </svg>
               ))}
             </div>
-            <div className="letter-closing" ref={closing}>
-              <WriteOnText text={LETTER.closing} range={timeline.letter.closing} maxWidthEm={CLOSING_EM} />
+            <div className="letter-signoff" ref={signOff}>
+              <WriteOnText text={LETTER.signOff} range={timeline.letter.signOff} maxWidthEm={SIGN_OFF_EM} />
             </div>
           </div>
         </div>
@@ -193,8 +205,8 @@ export function LetterPlain() {
               <WriteOnText key={i} text={paragraph} maxWidthEm={BODY_EM} className="letter-paragraph" />
             ))}
           </div>
-          <div className="letter-closing">
-            <WriteOnText text={LETTER.closing} maxWidthEm={CLOSING_EM} />
+          <div className="letter-signoff">
+            <WriteOnText text={LETTER.signOff} maxWidthEm={SIGN_OFF_EM} />
           </div>
         </div>
       </div>

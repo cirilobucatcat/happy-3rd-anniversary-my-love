@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { celebrationView } from "@/lib/celebration";
 import { skyLayers, skyStopsOf, stackedOpacities } from "@/lib/sky";
 import { subscribe } from "@/lib/scroll";
 import type { Timeline } from "@/lib/timeline";
@@ -31,11 +32,13 @@ const STARS = (() => {
   }));
 })();
 
-type LayerKey = "dawn" | "day" | "sunset" | "rose" | "stars";
+type LayerKey = "dawn" | "day" | "sunset" | "rose" | "stars" | "blush";
 
 /**
  * The Sky's colour: four gradient layers that cross-fade (opacity only) as she scrolls, following the Chapters (see
  * `skyStopsOf`), and stars at the end. The Clouds are not here: they live in the 3D scene (components/SkyCanvas.tsx).
+ * Over them all, the Celebration's plain light-blush backdrop, which takes the Sky's place in one step at the heart of
+ * the last Cloud, while the Cloud covers the whole screen (lib/celebration.ts).
  */
 export default function Sky({ timeline }: { timeline: Timeline }) {
   const stops = useMemo(() => skyStopsOf(timeline), [timeline]);
@@ -45,18 +48,21 @@ export default function Sky({ timeline }: { timeline: Timeline }) {
     sunset: null,
     rose: null,
     stars: null,
+    blush: null,
   });
 
   useEffect(() => {
     return subscribe((progress) => {
       const weights = skyLayers(progress, stops);
-      const opacity = { ...stackedOpacities(weights), stars: weights.stars };
-      for (const key of ["dawn", "day", "sunset", "rose", "stars"] as const) {
+      const inside = celebrationView(timeline.celebration, progress).inside;
+      // In the Celebration the stars stop too (the blush covers them), so they are not twinkling unseen.
+      const opacity = { ...stackedOpacities(weights), stars: inside ? 0 : weights.stars, blush: inside ? 1 : 0 };
+      for (const key of ["dawn", "day", "sunset", "rose", "stars", "blush"] as const) {
         const el = layers.current[key];
         if (el) el.style.opacity = String(opacity[key]);
       }
     });
-  }, [stops]);
+  }, [stops, timeline]);
 
   return (
     <div className="sky" aria-hidden="true">
@@ -73,6 +79,7 @@ export default function Sky({ timeline }: { timeline: Timeline }) {
           />
         ))}
       </div>
+      <div className="sky-layer sky-blush" ref={(el) => { layers.current.blush = el; }} style={{ opacity: 0 }} />
     </div>
   );
 }

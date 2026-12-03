@@ -1,5 +1,6 @@
 import type { Memory } from "@/content/memories";
 import { ANNIVERSARY, CHAPTERS, DATE_LOCALE, DAY_ONE, INTRO } from "@/content/memories";
+import { CelebrationPlain } from "@/components/Celebration";
 import { LetterPlain } from "@/components/Letter";
 import WriteOnText from "@/components/WriteOnText";
 import { dayNumber, formatDate, formatDayNumber } from "@/lib/days";
@@ -57,7 +58,8 @@ export function Spacers({ memories, timeline }: Props) {
 /**
  * The plain version, for devices with no WebGL or with reduced motion: the Intro, then every Memory stacked in a pink
  * frame with its handwritten line (a Caption, or a Month label in the Years), one under another, each Chapter opened
- * by its title and date, and the Letter at the end. No Clouds, no Flyers, no bounce.
+ * by its title and date, the Letter, and at the end the Closing line above a still picture of the two of them standing.
+ * No Clouds, no flying, no bounce, no Confetti.
  */
 export function PlainList({ memories }: { memories: readonly Memory[] }) {
   return (
@@ -104,6 +106,7 @@ export function PlainList({ memories }: { memories: readonly Memory[] }) {
         {formatDayNumber(dayNumber(DAY_ONE, ANNIVERSARY))}
       </p>
       <LetterPlain />
+      <CelebrationPlain />
     </main>
   );
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ANNIVERSARY,
   CHAPTERS,
+  CLOSING_LINE,
   DATE_LOCALE,
   DAY_ONE,
   GATE,
@@ -213,15 +214,22 @@ describe("the Unlock question", () => {
   });
 });
 
-describe("the Intro and the Letter", () => {
+describe("the Intro, the Letter and the Closing line", () => {
   it("has an Intro title", () => {
     expect(INTRO.title.trim().length).toBeGreaterThan(0);
   });
 
-  it("has a greeting, a body of a few paragraphs, and the Closing line that ends the site", () => {
+  it("has a greeting, a body of a few paragraphs, and a short Sign-off that ends the card", () => {
     expect(LETTER.greeting.trim().length).toBeGreaterThan(0);
     expect(LETTER.body.length).toBeGreaterThanOrEqual(2);
     expect(letterWords(LETTER)).toBeGreaterThan(40);
-    expect(LETTER.closing).toBe("Happy 3rd anniversary, my love.");
+    expect(LETTER.signOff.trim().length).toBeGreaterThan(0);
+    expect(LETTER.signOff.split(/\s+/).length).toBeLessThanOrEqual(6);
+  });
+
+  it("keeps the Closing line out of the Letter: it is the Celebration's own message", () => {
+    expect(CLOSING_LINE).toBe("Happy 3rd Year Anniversary, my love.");
+    expect("closing" in LETTER).toBe(false);
+    expect(Object.values(LETTER).flat()).not.toContain(CLOSING_LINE);
   });
 });

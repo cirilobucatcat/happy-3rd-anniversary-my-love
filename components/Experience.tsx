@@ -6,8 +6,10 @@ import { CHAPTERS, LETTER, SITE, layoutMemories } from "@/content/memories";
 import { REDUCED_MOTION_QUERY, prefersReducedMotion, webglAvailable } from "@/lib/capabilities";
 import { letterWords } from "@/lib/letter";
 import { parseStartProgress, refreshScroll, startScroll } from "@/lib/scroll";
+import { createSpin } from "@/lib/spin";
 import { buildTimeline } from "@/lib/timeline";
 import Sky from "@/components/Sky";
+import Celebration from "@/components/Celebration";
 import ChapterTitles from "@/components/ChapterTitles";
 import Gate from "@/components/Gate";
 import Hud from "@/components/Hud";
@@ -54,6 +56,8 @@ export default function Experience() {
   const [gate, setGate] = useState<GateState>("locked");
   const memories = useMemo(() => layoutMemories(CHAPTERS), []);
   const timeline = useMemo(() => buildTimeline(CHAPTERS, { letterWords: letterWords(LETTER) }), []);
+  // Her spin in the Celebration: the drag surface feeds it, the 3D scene shows it. It outlives a rebuilt 3D scene.
+  const spin = useMemo(() => createSpin(), []);
 
   useEffect(() => {
     // Browser-only: the query string is read here, never during server render.
@@ -111,8 +115,9 @@ export default function Experience() {
         {mode === "stage" && <Intro timeline={timeline} ready={gate !== "locked"} />}
         {mode === "stage" && <ChapterTitles timeline={timeline} />}
         {mode === "stage" && <Letter timeline={timeline} />}
+        {mode === "stage" && <Celebration timeline={timeline} spin={spin} />}
         {mode === "stage" && <Hud timeline={timeline} />}
-        {mode === "stage" && <SkyCanvas memories={memories} timeline={timeline} onUnavailable={unavailable} />}
+        {mode === "stage" && <SkyCanvas memories={memories} timeline={timeline} spin={spin} onUnavailable={unavailable} />}
         {mode === "list" && <PlainList memories={memories} />}
         {/* In both the animated Sky and the plain list; it shows nothing when there is no song. */}
         {mode !== "pending" && <SoundButton src={SITE.song} />}

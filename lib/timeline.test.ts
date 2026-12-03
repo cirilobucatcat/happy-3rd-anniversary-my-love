@@ -10,10 +10,10 @@ const timeline = buildTimeline(CHAPTERS);
 const sweep = (from: number, to: number, n = 40) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
 
 describe("buildTimeline: where everything happens along the scroll", () => {
-  // 15 Pop-out Memories at 1.2 screens and 24 Fly-by Memories at 0.8.
-  it("is about 54 screen heights long: the Chapters and Memories take about 46 of them, the Letter the rest", () => {
-    expect(timeline.scrollScreens).toBeGreaterThanOrEqual(51);
-    expect(timeline.scrollScreens).toBeLessThanOrEqual(57);
+  // 15 Pop-out Memories at 1.2 screens and 24 Fly-by Memories at 0.8, then the Letter and the Celebration.
+  it("is about 56 screen heights long: the Chapters and Memories take about 46 of them, the Letter and the Celebration the rest", () => {
+    expect(timeline.scrollScreens).toBeGreaterThanOrEqual(54);
+    expect(timeline.scrollScreens).toBeLessThanOrEqual(58);
     const lastMemory = timeline.memories[timeline.memories.length - 1];
     expect(lastMemory.to * timeline.scrollScreens).toBeLessThanOrEqual(47);
   });
@@ -237,18 +237,24 @@ describe("the Letter", () => {
     expect(letter.card.to).toBeLessThanOrEqual(letter.greeting.from);
   });
 
-  it("runs greeting, then body, then Closing line, with no overlap", () => {
+  it("runs greeting, then body, then the Sign-off, with no overlap", () => {
     expect(letter.greeting.to).toBeLessThanOrEqual(letter.body.from);
-    expect(letter.body.to).toBeLessThanOrEqual(letter.closing.from);
+    expect(letter.body.to).toBeLessThanOrEqual(letter.signOff.from);
   });
 
-  it("finishes the Closing line before the scroll ends, so it stays on screen with room to spare", () => {
-    expect(letter.closing.to).toBeLessThan(1);
-    expect(screens(1 - letter.closing.to)).toBeGreaterThanOrEqual(0.3);
+  it("writes the Sign-off over about 0.6 screens, like the greeting", () => {
+    expect(screens(letter.signOff.to - letter.signOff.from)).toBeCloseTo(0.6, 6);
+    expect(screens(letter.greeting.to - letter.greeting.from)).toBeCloseTo(0.6, 6);
   });
 
-  it("takes about a minute at a relaxed pace, from the start of the slow-down to the end", () => {
-    const seconds = relaxedSeconds({ ...timeline, scrollScreens: screens(1 - timeline.rest.from) });
+  it("is about 7.1 screens for the placeholder Letter: rest and card 2.0, greeting 0.6, body about 3.9, Sign-off 0.6", () => {
+    const lastMemory = timeline.memories[timeline.memories.length - 1];
+    expect(screens(letter.signOff.to - lastMemory.to)).toBeGreaterThan(6.9);
+    expect(screens(letter.signOff.to - lastMemory.to)).toBeLessThan(7.3);
+  });
+
+  it("takes about a minute at a relaxed pace, from the start of the slow-down to the Sign-off", () => {
+    const seconds = relaxedSeconds({ ...timeline, scrollScreens: screens(letter.signOff.to - timeline.rest.from) });
     expect(seconds).toBeGreaterThanOrEqual(40);
     expect(seconds).toBeLessThanOrEqual(75);
   });
@@ -265,11 +271,42 @@ describe("the Letter", () => {
   });
 });
 
+describe("the Celebration", () => {
+  const { letter, celebration } = timeline;
+  const screens = (progress: number) => progress * timeline.scrollScreens;
+
+  it("lifts the card away straight after the Sign-off, over 0.6 screens", () => {
+    expect(celebration.cardAway.from).toBeCloseTo(letter.signOff.to, 9);
+    expect(screens(celebration.cardAway.to - celebration.cardAway.from)).toBeCloseTo(0.6, 6);
+  });
+
+  it("then has the Flyers rise into the last Cloud, which takes a whole screen", () => {
+    expect(celebration.cloud.from).toBeCloseTo(celebration.cardAway.to, 9);
+    expect(screens(celebration.cloud.to - celebration.cloud.from)).toBeCloseTo(1.0, 6);
+  });
+
+  it("writes the Closing line once the Cloud has cleared, over 0.9 screens", () => {
+    expect(celebration.closing.from).toBeCloseTo(celebration.cloud.to, 9);
+    expect(screens(celebration.closing.to - celebration.closing.from)).toBeCloseTo(0.9, 6);
+  });
+
+  it("ends the page with a 0.4-screen hold, so the Closing line stays on screen", () => {
+    expect(screens(1 - celebration.closing.to)).toBeCloseTo(0.4, 6);
+  });
+
+  it("takes 2.9 screens in all, the last of the page's invisible sections", () => {
+    expect(screens(1 - celebration.cardAway.from)).toBeCloseTo(2.9, 6);
+    const last = timeline.spacers[timeline.spacers.length - 1];
+    expect(last.kind).toBe("celebration");
+    expect(last.screens).toBeCloseTo(2.9, 6);
+  });
+});
+
 describe("pacing", () => {
-  // About 54 screens at 6.5 seconds a screen: a little under 6 minutes, with a Memory for every Month.
-  it("takes about 5.8 minutes to scroll through at a relaxed pace, with a Memory for every Month", () => {
-    expect(relaxedSeconds(timeline)).toBeGreaterThanOrEqual(330);
-    expect(relaxedSeconds(timeline)).toBeLessThanOrEqual(370);
+  // About 56 screens at 6.5 seconds a screen: about 6 minutes, with a Memory for every Month, the Letter and the Celebration.
+  it("takes about 6.1 minutes to scroll through at a relaxed pace, with a Memory for every Month", () => {
+    expect(relaxedSeconds(timeline)).toBeGreaterThanOrEqual(355);
+    expect(relaxedSeconds(timeline)).toBeLessThanOrEqual(375);
   });
 
   it("adds roughly ten seconds for each Memory added", () => {

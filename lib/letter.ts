@@ -2,8 +2,8 @@
  * The Letter: what shows on the cream card at each point of the scroll. Everything here is a pure function of scroll
  * progress, so scrolling back undoes it exactly.
  *
- * The order is fixed: the card rises, the greeting writes itself on, the body comes in line by line, and the Closing
- * line writes itself last. At the end of the scroll all of it is showing, so the Closing line stays on screen.
+ * The order is fixed: the card rises, the greeting writes itself on, the body comes in line by line, and the Sign-off
+ * writes itself last. Then all of it stays showing until the card lifts away for the Celebration (components/Letter.tsx).
  */
 import { phaseOf, type LetterSpans } from "@/lib/timeline";
 
@@ -12,8 +12,8 @@ export type LetterContent = {
   greeting: string;
   /** Paragraphs of the body, which appears line by line. */
   body: readonly string[];
-  /** The line that ends the site, written on last: "Happy 3rd anniversary, my love.". */
-  closing: string;
+  /** The short handwritten line that ends the card, written on last, such as "Yours, always,". */
+  signOff: string;
 };
 
 export type LetterView = {
@@ -23,8 +23,8 @@ export type LetterView = {
   greeting: number;
   /** How much of each body line is in (0 to 1), one entry per line, in order. */
   lines: number[];
-  /** How much of the Closing line is written (0 to 1). */
-  closing: number;
+  /** How much of the Sign-off is written (0 to 1). */
+  signOff: number;
 };
 
 /** Words in the body of the Letter. A longer Letter gets more scroll (see lib/timeline.ts). */
@@ -45,13 +45,13 @@ export function letterView(spans: LetterSpans, progress: number, lineCount: numb
     card: phaseOf(spans.card, progress),
     greeting: phaseOf(spans.greeting, progress),
     lines: lineReveal(lineCount, phaseOf(spans.body, progress)),
-    closing: phaseOf(spans.closing, progress),
+    signOff: phaseOf(spans.signOff, progress),
   };
 }
 
 /**
  * How far to slide the Letter's text up so the newest piece stays inside the card, for a Letter too long to fit.
- * `bottoms` is where each piece ends (greeting, each line, Closing line) in pixels from the top of the text, in
+ * `bottoms` is where each piece ends (greeting, each line, Sign-off) in pixels from the top of the text, in
  * order; `reveals` is how much of each is in. The newest piece counts only as far as it has come in, so the text
  * slides up smoothly rather than jumping a line at a time.
  */

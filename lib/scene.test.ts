@@ -1,15 +1,22 @@
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Texture, Vector3, type Object3D } from "three";
+import { Box3, BoxGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, Texture, Vector3, type Object3D } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHAPTERS, layoutMemories } from "@/content/memories";
+import { celebrationStage } from "@/lib/camera-rig";
+import { STANDING, lastCloudHeart } from "@/lib/celebration";
 import { CONTEXT_RESTORE_WAIT_MS } from "@/lib/context-watch";
-import { createStage, type RendererLike } from "@/lib/scene";
-import { buildTimeline } from "@/lib/timeline";
+import { buildPlaceholderCouple } from "@/lib/flyers";
+import { routeForAspect } from "@/lib/route";
+import { createStage, type RendererLike, type StageOptions } from "@/lib/scene";
+import { buildTimeline, scheduleOf } from "@/lib/timeline";
 
 const memories = layoutMemories(CHAPTERS);
 const timeline = buildTimeline(CHAPTERS);
 const options = { memories, timeline };
 const dive = timeline.passes[1];
 const flyBy = (k: number) => timeline.seaFlyBys[k];
+/** The end of the Letter (just before the last Cloud), and the heart of that Cloud, where the Celebration begins. */
+const letterEnd = timeline.celebration.cloud.from;
+const heart = lastCloudHeart(timeline.celebration);
 
 function fakeRenderer(canvas: HTMLCanvasElement) {
   return {
@@ -198,7 +205,7 @@ describe("createStage", () => {
       renderers[0].render.mockImplementation(() =>
         calls.push({ flyers: stage.flyers.visible, trail: stage.trail.visible, stardust: stage.stardust.visible }),
       );
-      for (let p = 0; p <= 1; p += 0.02) stage.update(p, 0.016);
+      for (let p = 0; p <= letterEnd; p += 0.02) stage.update(p, 0.016);
       expect(calls.some((c) => c.stardust)).toBe(true);
       for (const c of calls) {
         expect(c.trail).toBe(c.flyers);
@@ -516,7 +523,7 @@ describe("createStage", () => {
       expect(seen.has("flyers first")).toBe(true); // passed, nearer to the camera
     });
 
-    it("climbs face on in Year 3: the camera is in front of the Flyers on the +z side and rises with them to the end, and the Flyers are drawn", async () => {
+    it("climbs face on in Year 3: the camera is in front of the Flyers on the +z side and rises with them to the Letter, and the Flyers are drawn", async () => {
       for (const [w, h] of [[390, 844], [1440, 900]]) {
         current = make();
         await current.ready;
@@ -525,7 +532,7 @@ describe("createStage", () => {
         let drawnFlyers = 0;
         let frames = 0;
         let lastHeight = -Infinity;
-        for (let p = turnAround.to + 0.002; p <= 1; p += 0.01) {
+        for (let p = turnAround.to + 0.002; p <= letterEnd; p += 0.01) {
           const calls: boolean[] = [];
           lastRenderer().render.mockImplementation(() => calls.push(stage().flyers.visible));
           stage().update(p, 0.016);
@@ -672,6 +679,146 @@ describe("createStage", () => {
         most = Math.max(most, stage().textures);
       }
       expect(most).toBeLessThanOrEqual(4);
+    });
+  });
+
+  describe("the Celebration", () => {
+    let current: ReturnType<typeof createStage> = null;
+    const stage = () => current!;
+    const lastRenderer = () => renderers[renderers.length - 1];
+    afterEach(() => current?.dispose());
+    /** A Stage with the built-in couple (it has the lean to undo) and, if given, her spin. */
+    const makeWith = (extra: Partial<StageOptions> = {}) =>
+      createStage(container, { ...options, ...extra }, { createRenderer, loadCouple: async () => ({ model: buildPlaceholderCouple(), source: "placeholder" }), loadPhoto });
+    /** What each draw in one update shows. */
+    const drawsOf = (p: number, dt = 0.016) => {
+      const calls: { scene: unknown; flyers: boolean; trail: boolean; stardust: boolean; shadow: boolean; confetti: boolean; memory: boolean; sea: boolean }[] = [];
+      lastRenderer().render.mockImplementation((scene: unknown) =>
+        calls.push({
+          scene,
+          flyers: stage().flyers.visible,
+          trail: stage().trail.visible,
+          stardust: stage().stardust.visible,
+          shadow: stage().shadow.visible,
+          confetti: stage().confetti.visible,
+          memory: stage().memories.some((m) => m.visible),
+          sea: stage().sea.visible,
+        }),
+      );
+      stage().update(p, dt);
+      return calls;
+    };
+
+    it("has the Flyers rise into the last Cloud, which is drawn last, over everything, and covers the screen at its heart", async () => {
+      current = makeWith();
+      await stage().ready;
+      stage().resize(390, 844);
+      stage().update(letterEnd, 0.016);
+      const restY = stage().flyers.position.y;
+      const calls = drawsOf(heart - 0.0005);
+      expect(stage().flyers.position.y).toBeGreaterThan(restY);
+      expect(calls[calls.length - 1].scene).toBe(stage().lastCloud);
+      expect(calls.filter((c) => c.scene === stage().lastCloud)).toHaveLength(1);
+      // Not drawn at all during the Letter or once it has cleared.
+      for (const p of [letterEnd - 0.01, timeline.celebration.cloud.to + 0.001, 1]) {
+        expect(drawsOf(p).some((c) => c.scene === stage().lastCloud)).toBe(false);
+      }
+    });
+
+    it("after its heart, draws only the Flyers on their shadow, in one layer: no Clouds, Sea, pictures, trail or Stardust", async () => {
+      for (const [w, h] of [[390, 844], [1440, 900]]) {
+        current = makeWith();
+        await stage().ready;
+        stage().resize(w, h);
+        for (const p of [heart + 0.0005, timeline.celebration.closing.from, 1]) {
+          const calls = drawsOf(p).filter((c) => c.scene !== stage().lastCloud);
+          expect(calls).toHaveLength(1);
+          expect(calls[0]).toMatchObject({ flyers: true, shadow: true, trail: false, stardust: false, memory: false, sea: false });
+        }
+        current!.dispose();
+        current = null;
+      }
+    });
+
+    it("stands them upright and full size, facing her, hovering just above the floor, with no visible jump on the way there (the Cloud hides it)", async () => {
+      for (const [w, h] of [[390, 844], [1440, 900]]) {
+        current = makeWith();
+        await stage().ready;
+        stage().resize(w, h);
+        const route = routeForAspect(w / h, scheduleOf(timeline));
+        const floor = celebrationStage(route, heart).floor;
+        stage().update(1, 0.016);
+        const box = new Box3().setFromObject(stage().flyers, true);
+        const unit = route.flyerHeight;
+        expect(box.max.y - box.min.y).toBeCloseTo(STANDING.height * unit, 3);
+        expect(box.min.y - floor).toBeGreaterThanOrEqual(STANDING.hover * unit - 1e-6);
+        expect(box.min.y - floor).toBeLessThanOrEqual((STANDING.hover + STANDING.bob) * unit + 1e-6);
+        expect(stage().flyers.rotation.y).toBeCloseTo(-Math.PI / 2, 9); // facing her
+        // On the screen: in the middle, and nothing of them off it.
+        for (const corner of [box.min, box.max]) {
+          const at = corner.clone().project(stage().camera);
+          expect(Math.abs(at.x)).toBeLessThan(1);
+          expect(Math.abs(at.y)).toBeLessThan(1);
+        }
+        current!.dispose();
+        current = null;
+      }
+    });
+
+    it("hovers with a slow bob that moves by time, not scroll", async () => {
+      current = makeWith();
+      await stage().ready;
+      stage().resize(390, 844);
+      stage().update(1, 0.016);
+      const a = stage().flyers.position.y;
+      stage().update(1, STANDING.bobSeconds / 2);
+      const b = stage().flyers.position.y;
+      expect(Math.abs(b - a)).toBeGreaterThan(0.5 * STANDING.bob * stage().flyers.scale.x * 0.5);
+    });
+
+    it("turns them by her spin about their middle, and the Confetti does not turn with them", async () => {
+      let angle = 0;
+      const weights: number[] = [];
+      current = makeWith({ spin: { step: (_dt, weight) => (weights.push(weight), angle * weight) } });
+      await stage().ready;
+      stage().resize(390, 844);
+      stage().update(1, 0.5); // bursts the Confetti
+      stage().update(1, 0.5);
+      expect(weights[weights.length - 1]).toBe(1);
+      const middle = stage().flyers.position.clone();
+      const confettiBefore = Array.from((stage().confetti as InstancedMesh).instanceMatrix.array);
+      angle = 1.2;
+      stage().update(1, 0);
+      expect(stage().flyers.rotation.y).toBeCloseTo(-Math.PI / 2 + 1.2, 9);
+      expect(stage().flyers.position.distanceTo(middle)).toBeLessThan(1e-9);
+      expect(Array.from((stage().confetti as InstancedMesh).instanceMatrix.array)).toEqual(confettiBefore);
+      // Scrolled back to the heart of the Cloud, her spin has no weight: they face her.
+      stage().update(heart, 0.016);
+      expect(weights[weights.length - 1]).toBe(0);
+    });
+
+    it("bursts the Confetti once the Closing line is written, fades it as she scrolls back up the line, and bursts it again coming forward", async () => {
+      current = makeWith();
+      await stage().ready;
+      stage().resize(390, 844);
+      const { closing } = timeline.celebration;
+      const writing = (closing.from + closing.to) / 2;
+      expect(drawsOf(writing).some((c) => c.confetti)).toBe(false);
+      expect(drawsOf(closing.to).some((c) => c.confetti)).toBe(true);
+      expect(drawsOf(1).some((c) => c.confetti)).toBe(true);
+      expect(drawsOf(closing.from).some((c) => c.confetti)).toBe(false);
+      expect(drawsOf(writing).some((c) => c.confetti)).toBe(false);
+      expect(drawsOf(1).some((c) => c.confetti)).toBe(true);
+    });
+
+    it("is the Letter's scene as before, until the last Cloud: flying, with the trail, and no shadow or Confetti", async () => {
+      current = makeWith();
+      await stage().ready;
+      stage().resize(390, 844);
+      const calls = drawsOf(letterEnd);
+      const flyers = calls.filter((c) => c.flyers);
+      expect(flyers).toHaveLength(1);
+      expect(flyers[0]).toMatchObject({ trail: true, stardust: true, shadow: false, confetti: false });
     });
   });
 

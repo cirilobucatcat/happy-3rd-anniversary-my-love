@@ -1,6 +1,6 @@
 # Happy 3rd Year, My Love
 
-A scroll-driven anniversary site: a pink sky that changes mood as you scroll, with framed photos (Memories) floating past and a 3D couple (the Flyers) trailing a pink ribbon and pink-and-orange Stardust along a path of climbs, dives, turns and one loop. See `.scratch/anniversary-site/spec.md` for the full plan and `GLOSSARY.md` for the terms.
+A scroll-driven anniversary site: a pink sky that changes mood as you scroll, with framed photos (Memories) floating past and a 3D couple (the Flyers) trailing a pink ribbon and pink-and-orange Stardust along a path of climbs, dives, turns and one loop. It ends with a Letter and then the Celebration, where the Flyers stand full size, she can spin them, and Confetti falls. See `.scratch/anniversary-site/spec.md` for the full plan and `GLOSSARY.md` for the terms.
 
 ## Run it
 
@@ -15,7 +15,7 @@ npm start          # serves out/ locally (any static server works)
 
 ## Check a moment without scrolling
 
-- `?p=0.4` opens the page at 40% of the scroll. Useful values: `0` dawn, `0.35` bright pink day, `0.7` sunset, `1` deep rose with stars (the Letter's last line).
+- `?p=0.4` opens the page at 40% of the scroll. Useful values: `0` dawn, `0.35` bright pink day, `0.7` sunset, `0.93` deep rose with stars and the Letter, `1` the end of the Celebration (the Closing line written, the Confetti falling, the Flyers ready to spin).
 - `?debug` shows live progress, frames per second (the number to watch when scrolling on a real phone), how many ScrollTriggers and ticker callbacks exist (it should always say 1 and 1), and how many screens long the story is and how many minutes a relaxed pass takes.
 - Combine them: `/?p=0.7&debug`.
 - `?p=`, `?debug` and `?open` skip the Unlock question, so you can check any moment. Without one of them the gate comes first (once answered, the tab remembers it until it is closed).
@@ -43,9 +43,22 @@ All in `content/memories.ts`. The values there now are placeholders until you wr
 - `DAY_ONE` is the day you became a couple (`YYYY-MM-DD`). The Day counter starts at Day 1 on that day, the Year 1, 2 and 3 Chapters open on it and its next two anniversaries, and the Anniversary is three years after, so changing `DAY_ONE` changes every date and every number. With the placeholder `2024-02-14` the counter ends on Day 1,097 (it spans a leap day). How we met sits before Day 1 and keeps its own date; the counter is hidden there. If you move `DAY_ONE` to or before that date, a test fails to tell you to move the How we met date back before it.
 - `GATE` is the Unlock question: `question`, the accepted `answers` (case, spaces, punctuation and accents are ignored, so list a few real spellings, not typos), and the kind `wrongMessages` shown one after another. Keep the answer out of the question and the messages (a test checks). It is a soft lock for a surprise, not security: anyone who reads the page's code can see the answers.
 - `INTRO` is the title screen after the gate opens.
-- `LETTER` is the `greeting`, the `body` (a list of paragraphs) and the `closing` line. The body comes in line by line; a longer Letter scrolls for longer and slides up inside the card so the newest line is always visible. The script font draws Latin letters, digits and common punctuation and accents.
+- `LETTER` is the `greeting`, the `body` (a list of paragraphs) and the `signOff`, the short line that ends the card (the placeholder is "Yours, always,"). The body comes in line by line; a longer Letter scrolls for longer and slides up inside the card so the newest line is always visible. The script font draws Latin letters, digits and common punctuation and accents.
+- `CLOSING_LINE` is the message written at the top of the Celebration, "Happy 3rd Year Anniversary, my love.", in two centred lines. Keep it about as short: it is sized to sit above the Flyers on a phone.
 
 How long the story is, in screens, and how many seconds a screen takes at a relaxed pace, are `SCREENS` and `RELAXED_SECONDS_PER_SCREEN` at the top of `lib/timeline.ts`. Add or remove Memories and the length follows.
+
+## The Celebration
+
+After the Letter, scrolling on lifts the card away and the Flyers rise into one last Cloud. When it clears they stand full size and upright on a light-blush backdrop, the Closing line writes itself on above them, and Confetti bursts out and keeps falling. A sideways drag (finger or mouse) spins them, with a little momentum; the left and right arrow keys do too; a few seconds after she lets go they turn slowly by themselves. Up and down swipes still scroll, so she can always scroll back, which reverses all of it. A quiet "drag to spin us" hint shows until her first spin. The timing is `signOff`, `cardAway`, `lastCloud`, `closing` and `hold` in `SCREENS` (`lib/timeline.ts`); the moment itself is `lib/celebration.ts`, the camera `lib/camera-rig.ts`, the spin `lib/spin.ts` and the Confetti `lib/confetti.ts`.
+
+The plain list (below) shows the Closing line above a still picture of the Flyers standing, `public/celebration/flyers.png`. It is made from `public/models/couple.glb` (or the built-in couple, if there is no usable model), so **re-run it whenever `couple.glb` changes**:
+
+```bash
+npm run make-celebration-still   # needs Edge, Chrome or Chromium; set BROWSER_PATH to pick one
+```
+
+It renders the couple in a headless browser on this computer with the site's own Flyers code and writes a 900 x 1200 transparent PNG. Look at the picture afterwards: it should show both of them head to shoes, facing you.
 
 ## The Song and the Sound button
 
@@ -53,7 +66,7 @@ How long the story is, in screens, and how many seconds a screen takes at a rela
 
 ## When 3D is not available
 
-With the device's Reduce Motion setting on, or no WebGL, the page shows the plain stacked list instead: the Intro, then every Memory in its pink frame with its Month label (or its Caption in How we met), each Chapter opened by its title, date and Day number, the Anniversary's own day number, and the Letter at the end. Nothing flies. If the browser takes the 3D layer away (an iPhone does that when she switches apps) the page redraws it as soon as the browser gives it back, builds a fresh one if it never does, and falls back to the plain list if that keeps failing.
+With the device's Reduce Motion setting on, or no WebGL, the page shows the plain stacked list instead: the Intro, then every Memory in its pink frame with its Month label (or its Caption in How we met), each Chapter opened by its title, date and Day number, the Anniversary's own day number, the Letter, and the Closing line above the still picture of the Flyers. Nothing flies, there is no Confetti and nothing spins. If the browser takes the 3D layer away (an iPhone does that when she switches apps) the page redraws it as soon as the browser gives it back, builds a fresh one if it never does, and falls back to the plain list if that keeps failing.
 
 If the link is opened inside another app's own browser (Instagram, Facebook, TikTok and similar), a dismissible "Open in Safari for the best experience" note shows at the top.
 
@@ -65,6 +78,7 @@ By default the Flyers are a simple low-poly couple built in code (`lib/flyers.ts
 
 - Budget: at most 2 MB and 30,000 triangles. Draco or Meshopt compression is not supported.
 - Face the model along +x (to the right) with +y up. It is scaled to fit and centred automatically, and it keeps its own colours (a soft pink rim is added to each standard material).
+- For the Celebration the Flyers stand upright. Build both people standing, under one node named `flying_pose` that holds the forward lean (a single rotation about z); the Celebration undoes that rotation. A model without a `flying_pose` node is shown as it is. Name the two people's nodes exactly `her` and `him` so the spin turns about the point half way between them (otherwise it turns about the middle of the whole model).
 - A missing, oversized, over-budget or broken file quietly falls back to the built-in couple.
 
 The route they fly has two parts. How we met and Year 1 are the list of turns at the top of `lib/route.ts` (`TURNS` for wide screens, `PORTRAIT_TURNS` for phones held upright), fitted to the screen and ending in the dive into the Sea. Year 2 (and, for now, Year 3) is the Sea leg in `lib/sea-route.ts`: its weave, swoops and pace are the numbers at the top of that file, and the camera that follows is in `lib/camera-rig.ts`.
@@ -72,7 +86,7 @@ The route they fly has two parts. How we met and Year 1 are the list of turns at
 ## Other commands
 
 ```bash
-npm test           # unit tests (sky mapping, scroll engine, content, gate answers, dates and Day counter, timeline and pacing, Letter reveal, Flight path and Cloud passes, the Sea route, the camera, Fly-by pictures, Cloud placement, Pop-out timing, Write-on, Flyers, scene lifecycle and WebGL context loss, the Song player, in-app browser detection, noindex)
+npm test           # unit tests (sky mapping, scroll engine, content, gate answers, dates and Day counter, timeline and pacing, Letter reveal, Flight path and Cloud passes, the Sea route, the camera, Fly-by pictures, Cloud placement, Pop-out timing, Write-on, Flyers and their upright pose, the Celebration and its camera, the spin, the Confetti, the plain list's order, scene lifecycle and WebGL context loss, the Song player, in-app browser detection, noindex)
 npm run typecheck
 ```
 

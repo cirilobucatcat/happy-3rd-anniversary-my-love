@@ -1,5 +1,5 @@
 /**
- * The timeline: where each Chapter title, Memory, Cloud pass and the end of the flight happen along the scroll.
+ * The timeline: where each Chapter title, Memory, Cloud pass, the end of the flight, the Letter and the Celebration happen along the scroll.
  *
  * Everything is worked out in "screens" (one screen = the viewport height, `svh`) and turned into scroll progress
  * (0 to 1), so the scene never has to measure the page. The page itself is just invisible spacers of the
@@ -52,7 +52,14 @@ export const SCREENS = {
   letterWordsPerScreen: 28,
   letterBodyMin: 3,
   letterBodyMax: 14,
-  /** The Closing line writes last, then the scroll holds so it stays on screen. */
+  /** The Sign-off writes itself on after the body, like the greeting, and ends the card. */
+  signOff: 0.6,
+  /**
+   * The Celebration: the card lifts off the top of the screen, the Flyers rise into the last Cloud (everything changes
+   * while it veils them), the Closing line writes itself on above them, then the scroll holds so it stays on screen.
+   */
+  cardAway: 0.6,
+  lastCloud: 1.0,
   closing: 0.9,
   hold: 0.4,
   /** The Flyers spring up this long after the first title finishes writing, over this much scrolling. */
@@ -65,7 +72,7 @@ export const SCREENS = {
 
 /**
  * How long one screen of scrolling takes at a relaxed pace: a lazy flick, a look, another flick. At 1.2 screens a
- * Memory, that is a little under 8 seconds each; the Letter section comes to about a minute.
+ * Memory, that is a little under 8 seconds each; the Letter section comes to about 45 seconds and the Celebration to about 20.
  */
 export const RELAXED_SECONDS_PER_SCREEN = 6.5;
 
@@ -99,10 +106,17 @@ export type FlyBy = { index: number; chapterId: string; alongside: number; side:
 
 export type Pass = Span & { centre: number };
 
-export type Spacer = { kind: "intro" | "title" | "memory" | "tail"; screens: number; chapterId?: string; memoryIndex?: number };
+export type Spacer = { kind: "intro" | "title" | "memory" | "tail" | "celebration"; screens: number; chapterId?: string; memoryIndex?: number };
 
-/** The Letter's stretches of scroll, in order: card up, greeting, body line by line, then the Closing line last. */
-export type LetterSpans = { card: Span; greeting: Span; body: Span; closing: Span };
+/** The Letter's stretches of scroll, in order: card up, greeting, body line by line, then the Sign-off last. */
+export type LetterSpans = { card: Span; greeting: Span; body: Span; signOff: Span };
+
+/**
+ * The Celebration's stretches of scroll, in order: the Letter card lifts away, the Flyers rise into the last Cloud and
+ * come out standing on the light-blush backdrop, then the Closing line writes itself on. The rest of the page (the
+ * hold) keeps it all on screen.
+ */
+export type CelebrationSpans = { cardAway: Span; cloud: Span; closing: Span };
 
 export type TimelineOptions = {
   /** Words in the Letter's body; a longer Letter gets more scroll. */
@@ -132,6 +146,7 @@ export type Timeline = {
   intro: Span;
   introFade: Span;
   letter: LetterSpans;
+  celebration: CelebrationSpans;
   /** When the Flyers spring up: just after the first Chapter title has finished writing. The Flight path starts here. */
   flyersPop: Span;
   /** Heights in screens, in page order, of the invisible spacers that make the page as long as the scroll. */
@@ -164,14 +179,20 @@ export function buildTimeline(chapters: readonly Chapter[], options: TimelineOpt
     rawChapters.push({ id: chapter.id, title: chapter.title, date: chapter.date, from, to: cursor });
   }
   const tailStart = cursor;
-  // The Letter: the greeting, then the body, then the Closing line, then a hold so the last line stays on screen.
+  // The Letter: the greeting, then the body, then the Sign-off.
   const greetingFrom = SCREENS.letterCardTo;
   const bodyFrom = greetingFrom + SCREENS.greeting;
-  const closingFrom = bodyFrom + bodyScreens;
-  const closingTo = closingFrom + SCREENS.closing;
-  const tail = closingTo + SCREENS.hold;
+  const signOffFrom = bodyFrom + bodyScreens;
+  const tail = signOffFrom + SCREENS.signOff;
   spacers.push({ kind: "tail", screens: tail });
-  const total = cursor + tail;
+  // The Celebration: card away, the last Cloud, the Closing line, then a hold so it stays on screen.
+  const celebrationStart = tailStart + tail;
+  const cloudFrom = celebrationStart + SCREENS.cardAway;
+  const closingFrom = cloudFrom + SCREENS.lastCloud;
+  const closingTo = closingFrom + SCREENS.closing;
+  const celebration = closingTo + SCREENS.hold - celebrationStart;
+  spacers.push({ kind: "celebration", screens: celebration });
+  const total = celebrationStart + celebration;
 
   const p = (screens: number) => screens / total;
   const memories = rawMemories.map((m): TimelineMemory => ({ index: m.index, chapterId: m.chapterId, from: p(m.from), to: p(m.to), motion: m.motion }));
@@ -226,8 +247,13 @@ export function buildTimeline(chapters: readonly Chapter[], options: TimelineOpt
     letter: {
       card: { from: p(tailStart + SCREENS.letterCardFrom), to: p(tailStart + SCREENS.letterCardTo) },
       greeting: { from: p(tailStart + greetingFrom), to: p(tailStart + bodyFrom) },
-      body: { from: p(tailStart + bodyFrom), to: p(tailStart + closingFrom) },
-      closing: { from: p(tailStart + closingFrom), to: p(tailStart + closingTo) },
+      body: { from: p(tailStart + bodyFrom), to: p(tailStart + signOffFrom) },
+      signOff: { from: p(tailStart + signOffFrom), to: p(celebrationStart) },
+    },
+    celebration: {
+      cardAway: { from: p(celebrationStart), to: p(cloudFrom) },
+      cloud: { from: p(cloudFrom), to: p(closingFrom) },
+      closing: { from: p(closingFrom), to: p(closingTo) },
     },
     flyersPop: {
       from: p(rawChapters[0].from + SCREENS.titleWriteTo + SCREENS.flyersPopDelay),

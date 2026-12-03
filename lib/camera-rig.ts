@@ -13,7 +13,11 @@
  *    low on the screen while the world slides down past. It blends in from the Chase camera inside the Turn-around's
  *    Cloud pass. (Both cameras are on the +z side of the Flyers: it is the Flyers who turn round, so the camera never
  *    has to go through or round them.)
+ *  - **Celebration** from the heart of the last Cloud on: switched to in one step while the Cloud covers the whole
+ *    screen. It looks level at the couple standing full size, from in front, and frames the whole space they can fill
+ *    when she spins them, between the Closing line at the top of the screen and the spin hint at the bottom. It holds still.
  */
+import { STANDING, closingLineBottom } from "@/lib/celebration";
 import { CAMERA, type FittedRoute } from "@/lib/route";
 import { phaseOf, type Span } from "@/lib/timeline";
 
@@ -25,8 +29,8 @@ export type CameraState = {
   target: Vec3;
   /** Turn about the view axis, in radians. Positive turns the view anticlockwise, like tilting your head to the left. */
   roll: number;
-  /** `fixed`, `chase` and `face-on` are the three modes; `blend` is somewhere between two of them (inside a Cloud pass). */
-  mode: "fixed" | "chase" | "blend" | "face-on";
+  /** `fixed`, `chase`, `face-on` and `celebration` are the modes; `blend` is somewhere between two of them (inside a Cloud pass). */
+  mode: "fixed" | "chase" | "blend" | "face-on" | "celebration";
 };
 
 /** The fixed camera swings this far each way (radians, about 4 degrees) across the whole scroll, for parallax. */
@@ -71,6 +75,22 @@ export const FACE_ON = {
   tilt: 0.15,
 } as const;
 
+/**
+ * The Celebration camera's margins: the gap between the Closing line and their heads, and the room kept clear at the
+ * bottom for the spin hint (both shares of the screen's height), and how near the sides anything of theirs may come
+ * (on the screen's own scale, where the sides are at 1).
+ */
+export const CELEBRATION_FRAME = { gap: 0.03, bottom: 0.1, side: 0.92 } as const;
+
+/**
+ * Where the couple stands in the Celebration: under the spot where the Flyers came to rest, with the floor half their
+ * height below it. `x` and `z` are the upright line they spin about.
+ */
+export function celebrationStage(route: FittedRoute, heart: number): { x: number; floor: number; z: number } {
+  const rest = route.poseAt(heart);
+  return { x: rest.x, floor: rest.y - 0.5 * route.flyerHeight, z: rest.z };
+}
+
 /** How strongly the camera looks at the Flyers in the middle of the swing from the fixed view to the Chase camera. */
 const SWING_PULL = 0.9;
 
@@ -85,8 +105,10 @@ export function createCameraRig(input: {
   blend: Span;
   /** The Turn-around's Cloud pass (Year 2 to Year 3): the camera blends from Chase to face-on across it. Without one it never goes face-on. */
   turnAround?: Span;
+  /** The heart of the last Cloud, where it switches to the Celebration camera, and the screen's width-to-height ratio, which it frames for. Without it the story ends face-on. */
+  celebration?: { heart: number; aspect: number };
 }): CameraRig {
-  const { route, blend, turnAround } = input;
+  const { route, blend, turnAround, celebration } = input;
   const h = route.flyerHeight;
 
   const fixedAt = (progress: number): CameraState => {
@@ -194,6 +216,28 @@ export function createCameraRig(input: {
     };
   };
 
+  /**
+   * The Celebration camera. Level, so the screen's height is split simply: the space the couple can fill (a cylinder
+   * `STANDING.reach` round the line they spin about, from the floor to the top of their bob) must fit between the
+   * Closing line and the bottom margin, and across the screen. Its front edge is nearest the camera, so it is the part
+   * that reaches highest, lowest and widest on the screen; the distance is the nearest that fits it both ways, and the
+   * height of the eye centres it in the room between the Closing line and the bottom margin.
+   */
+  const celebrationCamera = ((): CameraState | null => {
+    if (!celebration) return null;
+    const stage = celebrationStage(route, celebration.heart);
+    const t = Math.tan((CAMERA.fov / 2) * (Math.PI / 180));
+    const top = 1 - 2 * (closingLineBottom(celebration.aspect) + CELEBRATION_FRAME.gap);
+    const bottom = -1 + 2 * CELEBRATION_FRAME.bottom;
+    const tall = (STANDING.hover + STANDING.bob + STANDING.height) * h;
+    const reach = STANDING.reach * h;
+    const upright = reach + tall / ((top - bottom) * t);
+    const across = Math.hypot(reach, reach / (CELEBRATION_FRAME.side * t * celebration.aspect));
+    const distance = Math.max(upright, across);
+    const eye = stage.floor + tall / 2 - ((top + bottom) / 2) * (distance - reach) * t;
+    return { position: [stage.x, eye, stage.z + distance], target: [stage.x, eye, stage.z], roll: 0, mode: "celebration" };
+  })();
+
   /** Fixed, then Chase: the camera for How we met, Year 1 and Year 2 (and, with no Turn-around, to the end). */
   const earlyAt = (progress: number): CameraState => {
     const t = smooth(phaseOf(blend, progress));
@@ -205,6 +249,10 @@ export function createCameraRig(input: {
 
   return {
     cameraAt(progress) {
+      if (celebrationCamera && celebration && progress >= celebration.heart) {
+        const { position, target, roll, mode } = celebrationCamera;
+        return { position: [...position], target: [...target], roll, mode };
+      }
       if (!turnAround || progress <= turnAround.from) return earlyAt(progress);
       const t = smooth(phaseOf(turnAround, progress));
       const faceOn = faceOnAt(progress);

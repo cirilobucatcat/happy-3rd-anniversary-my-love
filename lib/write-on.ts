@@ -57,6 +57,8 @@ export type LayoutOptions = {
   maxWidth?: number;
   /** Distance between baselines as a share of the em (default 0.95). */
   lineHeight?: number;
+  /** Where each line sits across the width: at the start (default), or centred under the widest line. */
+  align?: "start" | "center";
 };
 
 /** Typographic characters the script font may lack, written with their plain cousins. */
@@ -117,8 +119,12 @@ export function layoutText(text: string, font: ScriptFont, options: LayoutOption
 
   const strokes: Stroke[] = [];
   const glyphs: PlacedGlyph[] = [];
+  /** Each line's width, and where its strokes start in `strokes`, so lines can be centred once the widest is known. */
+  const rowWidths: number[] = [];
+  const rowStrokes: number[] = [];
   let width = 0;
   lines.forEach((content, row) => {
+    rowStrokes.push(strokes.length);
     let penX = 0;
     const baseline = font.ascent + row * lineStep;
     let prev = "";
@@ -141,8 +147,21 @@ export function layoutText(text: string, font: ScriptFont, options: LayoutOption
         prev = ch;
       }
     }
+    rowWidths.push(penX);
     width = Math.max(width, penX);
   });
+
+  if (options.align === "center") {
+    for (const glyph of glyphs) glyph.x += (width - rowWidths[glyph.row]) / 2;
+    lines.forEach((_line, row) => {
+      const shift = (width - rowWidths[row]) / 2;
+      const end = row + 1 < lines.length ? rowStrokes[row + 1] : strokes.length;
+      for (let i = rowStrokes[row]; i < end; i++) {
+        const points = strokes[i].points;
+        for (let k = 0; k < points.length; k += 2) points[k] += shift;
+      }
+    });
+  }
 
   return {
     strokes,

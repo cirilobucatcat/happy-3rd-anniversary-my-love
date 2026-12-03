@@ -267,8 +267,11 @@ void main() {
 
 export type Stardust = {
   readonly points: Points;
-  /** Shapes and places every piece for this moment. `toward` is the direction to the camera. */
-  update(route: FittedRoute, progress: number, clock: number, pop: Span, toward?: readonly [number, number, number]): void;
+  /**
+   * Shapes and places every piece for this moment. `toward` is the direction to the camera; `strength` (0 to 1) fades the
+   * whole stream, as it does when the Flyers rise into the last Cloud.
+   */
+  update(route: FittedRoute, progress: number, clock: number, pop: Span, toward?: readonly [number, number, number], strength?: number): void;
   /** The drawing buffer's height in pixels and the camera's vertical field of view in degrees, so sizes stay in world units. */
   setViewport(heightPx: number, fovDegrees: number): void;
   dispose(): void;
@@ -310,15 +313,15 @@ export function createStardust(): Stardust {
   return {
     points,
 
-    update(route, progress, clock, pop, toward) {
-      const pieces = stardustPieces(route, progress, clock, pop, toward);
+    update(route, progress, clock, pop, toward, strength = 1) {
+      const pieces = strength > 0 ? stardustPieces(route, progress, clock, pop, toward) : [];
       const n = Math.min(pieces.length, MAX_PIECES);
       for (let i = 0; i < n; i++) {
         const piece = pieces[i];
         position.set([piece.x, piece.y, piece.z], i * 3);
         tint.set(colourAt(piece.shade), i * 3);
         size[i] = piece.size;
-        alpha[i] = piece.alpha;
+        alpha[i] = piece.alpha * strength;
         spin[i] = piece.rotation;
         shape[i] = SHAPES.indexOf(piece.shape);
       }

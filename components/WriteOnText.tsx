@@ -16,6 +16,8 @@ type Props = {
   range?: Span;
   /** Wrap onto new lines at this width, in em (default: one line). */
   maxWidthEm?: number;
+  /** Centre each wrapped line under the widest (default: lines start at the left). */
+  align?: "start" | "center";
   className?: string;
 };
 
@@ -25,12 +27,12 @@ const PAD = 260;
 /**
  * Handwritten text that draws itself stroke by stroke (the Write-on). The letters are always the real filled
  * letters of the script font; a hidden pen path moves along each one in writing order and uncovers it, so no pen
- * is ever shown. Reusable for Captions, Month labels, Chapter titles, and the Letter's greeting and Closing line.
+ * is ever shown. Reusable for Captions, Month labels, Chapter titles, the Letter's greeting and Sign-off, and the Closing line.
  */
-export default function WriteOnText({ text, range, maxWidthEm, className }: Props) {
+export default function WriteOnText({ text, range, maxWidthEm, align, className }: Props) {
   const laid = useMemo(
-    () => layoutText(text, PINYON, { maxWidth: maxWidthEm ? maxWidthEm * PINYON.unitsPerEm : undefined }),
-    [text, maxWidthEm],
+    () => layoutText(text, PINYON, { maxWidth: maxWidthEm ? maxWidthEm * PINYON.unitsPerEm : undefined, align }),
+    [text, maxWidthEm, align],
   );
   const lengths = useMemo(() => laid.strokes.map((s) => s.length), [laid]);
   const paths = useRef<(SVGPathElement | null)[]>([]);

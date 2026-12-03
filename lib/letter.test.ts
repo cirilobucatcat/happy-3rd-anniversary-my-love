@@ -9,16 +9,16 @@ const spans = {
   card: { from: 0.0625, to: 0.125 },
   greeting: { from: 0.125, to: 0.1875 },
   body: { from: 0.1875, to: 0.6875 },
-  closing: { from: 0.6875, to: 0.8125 },
+  signOff: { from: 0.6875, to: 0.8125 },
 };
 
 describe("letterWords", () => {
   it("counts the words of the body, across paragraphs", () => {
-    expect(letterWords({ greeting: "My love,", body: ["One two three.", "Four  five\nsix seven."], closing: "Done." })).toBe(7);
+    expect(letterWords({ greeting: "My love,", body: ["One two three.", "Four  five\nsix seven."], signOff: "Done." })).toBe(7);
   });
 
   it("is zero for an empty body", () => {
-    expect(letterWords({ greeting: "Hi", body: [], closing: "Bye" })).toBe(0);
+    expect(letterWords({ greeting: "Hi", body: [], signOff: "Bye" })).toBe(0);
   });
 });
 
@@ -26,7 +26,7 @@ describe("letterView: what the Letter shows at each point of the scroll", () => 
   const lines = 8;
 
   it("shows nothing before the card rises", () => {
-    expect(letterView(spans, 0, lines)).toEqual({ card: 0, greeting: 0, lines: Array(lines).fill(0), closing: 0 });
+    expect(letterView(spans, 0, lines)).toEqual({ card: 0, greeting: 0, lines: Array(lines).fill(0), signOff: 0 });
   });
 
   it("raises the card first, then writes the greeting on it", () => {
@@ -60,17 +60,17 @@ describe("letterView: what the Letter shows at each point of the scroll", () => 
     }
   });
 
-  it("writes the Closing line last: only once every line is in", () => {
+  it("writes the Sign-off last: only once every line is in", () => {
     for (let i = 0; i <= 1000; i++) {
       const view = letterView(spans, i / 1000, lines);
-      if (view.closing > 0) expect(view.lines.every((l) => l === 1)).toBe(true);
+      if (view.signOff > 0) expect(view.lines.every((l) => l === 1)).toBe(true);
     }
-    expect(letterView(spans, 0.75, lines).closing).toBeCloseTo(0.5);
+    expect(letterView(spans, 0.75, lines).signOff).toBeCloseTo(0.5);
   });
 
-  it("keeps everything, the Closing line included, on screen at the end", () => {
+  it("keeps everything, the Sign-off included, on the card once it is written", () => {
     for (const progress of [0.8125, 0.9, 1]) {
-      expect(letterView(spans, progress, lines)).toEqual({ card: 1, greeting: 1, lines: Array(lines).fill(1), closing: 1 });
+      expect(letterView(spans, progress, lines)).toEqual({ card: 1, greeting: 1, lines: Array(lines).fill(1), signOff: 1 });
     }
   });
 
@@ -86,16 +86,16 @@ describe("letterView: what the Letter shows at each point of the scroll", () => 
     expect(view.greeting).toBe(1);
   });
 
-  it("works on the real timeline: the Closing line is fully written at the very end of the page", () => {
-    const { letter } = buildTimeline(CHAPTERS);
-    const end = letterView(letter, 1, 18);
-    expect(end.closing).toBe(1);
+  it("works on the real timeline: the Sign-off is fully written before the card lifts away for the Celebration", () => {
+    const { letter, celebration } = buildTimeline(CHAPTERS);
+    const end = letterView(letter, celebration.cardAway.from, 18);
+    expect(end.signOff).toBe(1);
     expect(end.lines.every((l) => l === 1)).toBe(true);
   });
 });
 
 describe("liftFor: sliding a long Letter up so the newest line stays in view", () => {
-  // Greeting, three lines and the Closing line, with the bottom of each in pixels down the Letter.
+  // Greeting, three lines and the Sign-off, with the bottom of each in pixels down the Letter.
   const bottoms = [40, 80, 120, 160, 220];
 
   it("does not move a Letter that fits in the window", () => {
@@ -107,7 +107,7 @@ describe("liftFor: sliding a long Letter up so the newest line stays in view", (
   });
 
   it("lifts a long Letter just enough to keep the last visible piece inside the window", () => {
-    // Everything in, window of 150: the Closing line's bottom (220) must sit at 150, so lift by 70.
+    // Everything in, window of 150: the Sign-off's bottom (220) must sit at 150, so lift by 70.
     expect(liftFor(bottoms, [1, 1, 1, 1, 1], 150)).toBe(70);
     // Only the first three pieces in: their bottom is 120, which fits.
     expect(liftFor(bottoms, [1, 1, 1, 0, 0], 150)).toBe(0);
@@ -116,7 +116,7 @@ describe("liftFor: sliding a long Letter up so the newest line stays in view", (
   it("slides smoothly as the newest piece comes in", () => {
     // The fourth piece half in: its bottom is half way from 120 to 160, i.e. 140, which still fits in 150...
     expect(liftFor(bottoms, [1, 1, 1, 0.5, 0], 150)).toBe(0);
-    // ...and the Closing line half in is half way from 160 to 220, i.e. 190: lift by 40.
+    // ...and the Sign-off half in is half way from 160 to 220, i.e. 190: lift by 40.
     expect(liftFor(bottoms, [1, 1, 1, 1, 0.5], 150)).toBe(40);
   });
 

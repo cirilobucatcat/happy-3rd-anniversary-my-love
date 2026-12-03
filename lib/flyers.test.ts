@@ -1,6 +1,17 @@
-import { Box3, Color, Mesh, MeshStandardMaterial, type Object3D } from "three";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { Box3, Color, Matrix4, Mesh, MeshStandardMaterial, Vector3, type BufferGeometry, type Object3D } from "three";
 import { describe, expect, it } from "vitest";
-import { MODEL_LIMITS, PALETTE, RIM_KEY, buildPlaceholderCouple, countTriangles, loadCouple } from "@/lib/flyers";
+import {
+  MODEL_LIMITS,
+  PALETTE,
+  RIM_KEY,
+  buildPlaceholderCouple,
+  countTriangles,
+  loadCouple,
+  measureStance,
+  standUpright,
+} from "@/lib/flyers";
 
 /**
  * A minimal binary glTF holding `triangles` loose triangles, optionally in one material of `colour` (linear RGB).
@@ -167,5 +178,105 @@ describe("loadCouple (optional couple.glb)", () => {
       expect(m.customProgramCacheKey()).toBe(RIM_KEY);
     });
     expect(meshes).toBe(1);
+  });
+});
+
+/** The real couple.glb in public/models, read from disk as the browser would fetch it. */
+async function loadRealCouple() {
+  const file = readFileSync(path.resolve(import.meta.dirname, "..", "public", "models", "couple.glb"));
+  const bytes = new ArrayBuffer(file.byteLength);
+  new Uint8Array(bytes).set(file);
+  return loadCouple({ fetchFn: respond(bytes) });
+}
+
+const MODELS: [string, () => Promise<Object3D>][] = [
+  ["the built-in couple", async () => buildPlaceholderCouple()],
+  ["couple.glb", async () => (await loadRealCouple()).model],
+];
+
+/** How far (degrees) one person leans from upright: the tilt of the line from their feet up to their head. */
+function leanOf(model: Object3D, who: "her" | "him"): number {
+  model.updateMatrixWorld(true);
+  const feet = model.getObjectByName(who)!.getWorldPosition(new Vector3());
+  const head = model.getObjectByName(`${who}_head`)!.getWorldPosition(new Vector3());
+  return (Math.atan2(Math.hypot(head.x - feet.x, head.z - feet.z), head.y - feet.y) * 180) / Math.PI;
+}
+
+/** The box round everything under `node`, in its own frame (where she faces +x, feet at the origin). */
+function ownBox(node: Object3D): Box3 {
+  node.updateWorldMatrix(true, true);
+  const toOwn = node.matrixWorld.clone().invert();
+  const box = new Box3();
+  const m = new Matrix4();
+  const v = new Vector3();
+  node.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    const positions = (o.geometry as BufferGeometry).getAttribute("position");
+    m.multiplyMatrices(toOwn, o.matrixWorld);
+    for (let i = 0; i < positions.count; i++) box.expandByPoint(v.fromBufferAttribute(positions, i).applyMatrix4(m));
+  });
+  return box;
+}
+
+describe("standing upright for the Celebration", () => {
+  it("loads the real couple.glb, not the built-in couple", async () => {
+    expect((await loadRealCouple()).source).toBe("glb");
+  });
+
+  it.each(MODELS)("%s flies leaning both people forward about 30 degrees", async (_name, load) => {
+    const model = await load();
+    for (const who of ["her", "him"] as const) expect(leanOf(model, who)).toBeCloseTo(30, -0.5);
+  });
+
+  it.each(MODELS)("%s stands both people upright when the lean is undone, and leans half as far half way", async (_name, load) => {
+    const model = await load();
+    standUpright(model, 1);
+    for (const who of ["her", "him"] as const) expect(Math.abs(leanOf(model, who))).toBeLessThan(2);
+    standUpright(model, 0.5);
+    for (const who of ["her", "him"] as const) expect(leanOf(model, who)).toBeCloseTo(15, -0.5);
+    standUpright(model, 0);
+    for (const who of ["her", "him"] as const) expect(leanOf(model, who)).toBeCloseTo(30, -0.5);
+  });
+
+  it.each(MODELS)("%s keeps her hair and skirt streaming back when standing, a breeze behind them", async (_name, load) => {
+    const model = await load();
+    standUpright(model, 1);
+    const her = ownBox(model.getObjectByName("her")!);
+    // Behind her (towards -x, away from where she faces) reaches much further than in front of her.
+    expect(-her.min.x).toBeGreaterThan(2 * her.max.x);
+  });
+
+  it.each(MODELS)("%s is measured standing, head to shoes, without being left standing", async (_name, load) => {
+    const model = await load();
+    const stance = measureStance(model);
+    // Still flying afterwards.
+    expect(leanOf(model, "her")).toBeCloseTo(30, -0.5);
+    // Standing, the pair is a little under one unit tall (they were scaled to one unit tall leaning, hair and all).
+    expect(stance.height).toBeGreaterThan(0.8);
+    expect(stance.height).toBeLessThan(1.2);
+    // The upright line through their middle runs between the two of them...
+    model.updateMatrixWorld(true);
+    const her = model.getObjectByName("her")!.getWorldPosition(new Vector3());
+    const him = model.getObjectByName("him")!.getWorldPosition(new Vector3());
+    expect(stance.axis.z).toBeLessThan(Math.max(her.z, him.z));
+    expect(stance.axis.z).toBeGreaterThan(Math.min(her.z, him.z));
+    // ...and nothing reaches further from it than her streaming hair: well over their half-width, well under their height.
+    expect(stance.reach).toBeGreaterThan(Math.abs(her.z - him.z) / 2);
+    expect(stance.reach).toBeLessThan(stance.height);
+    // The floor is where their shoes are, at the bottom.
+    standUpright(model, 1);
+    const box = new Box3().setFromObject(model, true);
+    expect(stance.floor).toBeCloseTo(box.min.y, 6);
+    expect(stance.height).toBeCloseTo(box.max.y - box.min.y, 6);
+  });
+
+  it("shows a couple.glb with no flying_pose node exactly as it was loaded", async () => {
+    const result = await loadCouple({ fetchFn: respond(makeGlb(12)) });
+    const before = new Box3().setFromObject(result.model);
+    standUpright(result.model, 1);
+    const after = new Box3().setFromObject(result.model);
+    expect(after.min.toArray()).toEqual(before.min.toArray());
+    expect(after.max.toArray()).toEqual(before.max.toArray());
+    expect(measureStance(result.model).height).toBeGreaterThanOrEqual(0);
   });
 });

@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "resize-photos": "node scripts/resize-photos.mjs",
-    "make-script-font": "node scripts/make-script-font.mjs"
+    "make-script-font": "node scripts/make-script-font.mjs",
+    "make-celebration-still": "node scripts/make-celebration-still.mjs"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

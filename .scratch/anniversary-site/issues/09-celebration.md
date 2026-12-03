@@ -45,26 +45,28 @@ Agreed with the Creator on 2026-12-03. The terms (Celebration, Confetti, Sign-of
 
 **Blocked by:** 08e: Ending, cleanup and length. 08f (real iPhone pass) comes after this ticket, so it covers the Celebration too.
 
-**Status:** not started
+**Status:** done (2026-12-03), built ahead of 08e at the Creator's request; 08e is still open. The Sign-off is the placeholder "Yours, always," until the Creator sends the real one. Checked in headless Chrome against the production build at 390 x 844 (emulated touch) and 1440 x 900, with `couple.glb` and with the built-in couple; the real iPhone check is 08f.
+
+Built as: the last Cloud is a screen-wide veil drawn over everything, and the backdrop, the Celebration camera and the upright pose switch at its heart while it covers the screen. The camera is level, in front of the Flyers, and frames the whole couple whichever way she spins them, so on a phone their width decides their size (about a third of the screen's height). With the placeholder Letter (92 words) the page is 55.3 screens and 6.0 minutes, not the 56.2 and 6.1 planned (those assumed a 110-word Letter); the pacing test allows 355 to 375 seconds.
 
 **Needs from the Creator:** the real wording of the Sign-off (the placeholder is "Yours, always,"). Nothing else. It uses the `couple.glb` already in `public/models/`.
 
-- [ ] The Letter card ends with the Sign-off, which writes itself on after the body. The Closing line is no longer on the card, and a long Letter still slides up so the newest line stays in view.
-- [ ] Scrolling on, the card lifts away and the Flyers rise into a Cloud. When it clears they hover full size and upright, facing her, against the light-blush backdrop, with the Sky, stars, Clouds, trail and Stardust gone and no visible jump, on a phone (portrait) and a laptop.
-- [ ] The Closing line writes itself on at the top in two lines and never overlaps the Flyers, on a phone and a laptop.
-- [ ] The Confetti bursts from both sides once the Closing line is written, then keeps falling gently. Pieces are in front of and behind the Flyers, do not turn when the Flyers spin, and use hot pink, coral, gold and black, with a few hearts.
-- [ ] A horizontal drag (finger or mouse) spins the Flyers with a little momentum, and a vertical swipe still scrolls the page. There is no zoom. After she lets go they ease into a slow turn of their own.
-- [ ] The spin hint shows after the burst and is gone after her first drag.
-- [ ] The Day counter and the Progress cue fade out, and the Sound button stays.
-- [ ] Scrolling back, the Flyers turn back to face her, the Confetti fades, the Cloud closes, and the Letter returns with its Sign-off. Coming forward again plays it all again, burst included.
-- [ ] It works with the built-in couple as well. Check by moving `couple.glb` aside.
-- [ ] The plain list shows the Closing line above the still picture after the Letter, with no Confetti and nothing spinning.
-- [ ] `?debug` shows about 56.2 screens and about 6.1 minutes, and the pacing test in `lib/timeline.test.ts` matches.
-- [ ] Tests cover the new seams:
+- [x] The Letter card ends with the Sign-off, which writes itself on after the body. The Closing line is no longer on the card, and a long Letter still slides up so the newest line stays in view.
+- [x] Scrolling on, the card lifts away and the Flyers rise into a Cloud. When it clears they hover full size and upright, facing her, against the light-blush backdrop, with the Sky, stars, Clouds, trail and Stardust gone and no visible jump, on a phone (portrait) and a laptop.
+- [x] The Closing line writes itself on at the top in two lines and never overlaps the Flyers, on a phone and a laptop.
+- [x] The Confetti bursts from both sides once the Closing line is written, then keeps falling gently. Pieces are in front of and behind the Flyers, do not turn when the Flyers spin, and use hot pink, coral, gold and black, with a few hearts.
+- [x] A horizontal drag (finger or mouse) spins the Flyers with a little momentum, and a vertical swipe still scrolls the page. There is no zoom. After she lets go they ease into a slow turn of their own. (Touch checked with emulated touch only; a real finger is 08f.)
+- [x] The spin hint shows after the burst and is gone after her first drag.
+- [x] The Day counter and the Progress cue fade out, and the Sound button stays.
+- [x] Scrolling back, the Flyers turn back to face her, the Confetti fades, the Cloud closes, and the Letter returns with its Sign-off. Coming forward again plays it all again, burst included.
+- [x] It works with the built-in couple as well. Check by moving `couple.glb` aside.
+- [x] The plain list shows the Closing line above the still picture after the Letter, with no Confetti and nothing spinning.
+- [x] `?debug` shows about 56.2 screens and about 6.1 minutes, and the pacing test in `lib/timeline.test.ts` matches. (55.3 screens and 6.0 minutes with the 92-word placeholder Letter; see above.)
+- [x] Tests cover the new seams:
   - the timeline spans (Sign-off, card away, the last Cloud pass, Closing line, hold)
   - the Celebration camera, with the whole couple in view below the Closing line on both screen shapes
   - the upright pose for both models
   - the spin weight reaching 0 when she scrolls back into the Cloud
   - the Confetti burst and its fade on scrolling back
   - the plain list's order
-- [ ] Typecheck, production build and the full test suite pass. The README is updated.
+- [x] Typecheck, production build and the full test suite pass. The README is updated.

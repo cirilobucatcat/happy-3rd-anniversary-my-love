@@ -5,7 +5,7 @@ import { addMonths, addYears, monthLabel } from "@/lib/days";
  * worked out from the order, so it always alternates. (Keep each Year at exactly 12 Memories, see below.)
  *
  * Everything marked PLACEHOLDER is stand-in text until the Creator supplies the real thing: the Day 1 date, the
- * Unlock question and its answers, the Intro, and the Letter. Photos and Captions are placeholders too.
+ * Unlock question and its answers, the Intro, and the Letter (its Sign-off included). Photos and Captions are placeholders too.
  *
  * Dates are written YYYY-MM-DD. Day 1 is the day they became a couple. The three Year Chapters hang off it (Year 1
  * opens on Day 1, Year 2 a year later, Year 3 two years later) and the Anniversary is three years after, so changing
@@ -193,7 +193,7 @@ export const GATE = {
 /**
  * The Letter, on a cream card at the end. PLACEHOLDER: the Creator writes the real one, in any language the script
  * font can draw (plain Latin letters and common accents). The body comes in line by line; the greeting and the
- * Closing line write themselves on. A longer Letter simply scrolls for longer.
+ * Sign-off write themselves on. A longer Letter simply scrolls for longer.
  */
 export const LETTER = {
   greeting: "My love,",
@@ -202,8 +202,15 @@ export const LETTER = {
     "You have been my quiet mornings, my loud adventures, and the first person I want to tell everything to. Every photo you just flew past is a small piece of why I am so grateful.",
     "Thank you for choosing me, again and again. I would choose you in every sky, in every year, for as many as we get.",
   ],
-  closing: "Happy 3rd anniversary, my love.",
+  /** PLACEHOLDER: the short handwritten line that ends the card, in the Creator's own words (a few words at most). */
+  signOff: "Yours, always,",
 };
+
+/**
+ * The Closing line: the message that ends the site, written on at the top of the Celebration, above the Flyers
+ * standing full size. It breaks after "Anniversary," into two lines.
+ */
+export const CLOSING_LINE = "Happy 3rd Year Anniversary, my love.";
 
 export type LayoutOptions = {
   /** Where the Months are counted from (default: Day 1). */

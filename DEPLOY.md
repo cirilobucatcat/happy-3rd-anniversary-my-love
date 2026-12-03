@@ -34,12 +34,13 @@ The answer should include `x-robots-tag: noindex, nofollow, noimageindex`. And i
 
 ## 3. Day of
 
-**What to send:** only the link, in the app you chose. Do not add `?open`, `?p=` or `?debug` to it: those skip the question on purpose, for your own checks. Do not send the answer to the question. Send it when she can open it on her iPhone with a few quiet minutes (the story takes about seven minutes at a relaxed pace, and `?debug` shows the current figure) and ideally on Wi-Fi: the first load is about 0.7 to 0.9 MB (the page and its scripts, compressed, plus the Flyers' model), the Song another 3 to 4 MB once she taps the Sound button, and each photo a few hundred KB as it comes into view.
+**What to send:** only the link, in the app you chose. Do not add `?open`, `?p=` or `?debug` to it: those skip the question on purpose, for your own checks. Do not send the answer to the question. Send it when she can open it on her iPhone with a few quiet minutes (the story takes about six minutes at a relaxed pace, and `?debug` shows the current figure) and ideally on Wi-Fi: the first load is about 0.7 to 0.9 MB (the page and its scripts, compressed, plus the Flyers' model), the Song another 3 to 4 MB once she taps the Sound button, and each photo a few hundred KB as it comes into view.
 
 **What to test one last time, on your own iPhone, using the live link, opened from the same app you will send it through** (the same app matters: that is where the in-app browser problem shows up):
 
 - [ ] The gate opens first. A wrong answer gets a kind message; the right one fades into the sky. The keyboard does not cover the field.
-- [ ] Scroll through the whole thing slowly: smooth, nothing blank, the Flyers on screen the whole way, the Letter readable on the card, the Closing line at the end.
+- [ ] Scroll through the whole thing slowly: smooth, nothing blank, the Flyers on screen the whole way, the Letter readable on the card with its Sign-off, then the Celebration: the Flyers standing below the Closing line, and the Confetti.
+- [ ] In the Celebration, drag sideways with one finger: the Flyers spin. Swipe up and down: the page scrolls (back into the Letter, and forward again).
 - [ ] Tap the Sound button: the Song starts (give it a second or two over mobile data). Tap again: it pauses. Try it with the side switch on silent and with the volume up. If the button vanishes when you tap it, the Song's path or file is wrong.
 - [ ] Switch to another app for a few seconds and come back: the sky and the Flyers are still there and the music (if it was playing) carries on.
 - [ ] If the link opened in the app's own browser, an "Open in Safari for the best experience" note shows at the top. Dismiss it, check the site still works, then open it in Safari too.
@@ -57,6 +58,9 @@ Everything below was checked in headless Edge against the production build (`out
 - **Music on an iPhone is not tested**, including the silent switch and the first-tap delay. The code follows what iOS requires (play is called inside the tap), and it plays, pauses and loops in a desktop browser with a test tone.
 - **Coming back from another app is tested by forcing the browser to drop the 3D layer, not by really switching apps.** The page asks the browser to give it back, redraws the moment it does, and if it never does (3 seconds with the page visible) it builds a fresh canvas, twice; after that it shows the plain list. Confirm on the phone.
 - **The song, the live link and the Netlify upload** need your MP3 and your account.
+
+- **The Celebration's drag on a real iPhone is not tested.** A sideways drag spins the Flyers and an up or down swipe scrolls the page (`touch-action: pan-y`). The Celebration was checked in headless Chrome against the production build, at 390 x 844 with emulated touch and at 1440 x 900: a sideways touch drag spins them without scrolling, a vertical swipe scrolls, the mouse drag, the arrow keys and the slow turn work, and scrolling back and forward again replays it. Only a real finger proves the two never fight on an iPhone, and only the phone shows how smoothly it draws the Confetti (150 pieces in one draw call).
+- **The Letter's Sign-off is a placeholder** ("Yours, always,"): `LETTER.signOff` in `content/memories.ts`.
 
 **Known limits**
 

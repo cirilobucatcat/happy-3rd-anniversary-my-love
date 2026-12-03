@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Memory } from "@/content/memories";
 import { subscribe } from "@/lib/scroll";
 import { createStage } from "@/lib/scene";
+import type { Spin } from "@/lib/spin";
 import type { Timeline } from "@/lib/timeline";
 
 type Props = {
   memories: readonly Memory[];
   timeline: Timeline;
+  /** Her spin in the Celebration, which the scene shows on the Flyers. */
+  spin?: Spin;
   /** Called if WebGL turns out to be unavailable, so the page can fall back to the plain list. */
   onUnavailable: () => void;
 };
@@ -19,10 +22,11 @@ const MAX_REBUILDS = 2;
 const HEALTHY_AFTER_MS = 30_000;
 
 /**
- * The fixed, transparent WebGL layer: Clouds, Memories and the Flyers. Browser only (Experience loads it with
- * ssr: false). It takes no pointer input, so the canvas never gets in the way of scrolling.
+ * The fixed, transparent WebGL layer: Clouds, Memories and the Flyers (and in the Celebration, the Flyers standing
+ * with the Confetti). Browser only (Experience loads it with ssr: false). It takes no pointer input, so the canvas
+ * never gets in the way of scrolling; the Celebration's drag surface is a page element of its own (components/Celebration.tsx).
  */
-export default function SkyCanvas({ memories, timeline, onUnavailable }: Props) {
+export default function SkyCanvas({ memories, timeline, spin, onUnavailable }: Props) {
   const host = useRef<HTMLDivElement>(null);
   // How many times in a row the browser took the WebGL context and never gave it back, so a new Stage was made. A new
   // Stage that keeps its context for HEALTHY_AFTER_MS resets it, so losses hours apart never add up to the plain list.
@@ -36,6 +40,7 @@ export default function SkyCanvas({ memories, timeline, onUnavailable }: Props) 
     const stage = createStage(el, {
       memories,
       timeline,
+      spin,
       onContextFailed: () => {
         if (failures.current < MAX_REBUILDS) {
           failures.current += 1;
@@ -66,7 +71,7 @@ export default function SkyCanvas({ memories, timeline, onUnavailable }: Props) 
       observer.disconnect();
       stage.dispose();
     };
-  }, [memories, timeline, onUnavailable, generation]);
+  }, [memories, timeline, spin, onUnavailable, generation]);
 
   return <div ref={host} className="stage" aria-hidden="true" />;
 }
