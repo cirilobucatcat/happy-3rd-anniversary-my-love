@@ -23,6 +23,8 @@ export type CelebrationView = {
   cloud: number;
   /** How opaque the Cloud's full-screen cover is: 1 only around its heart, where it hides everything. */
   veil: number;
+  /** How far the last Cloud's colour has turned from the Sky's rose to the backdrop's blush (0 to 1), while it covers the screen. */
+  blush: number;
   /** Past the heart of the Cloud: the Celebration's world shows (backdrop, camera, standing pose). Before it, the Sky's. */
   inside: boolean;
   /** The weight on her spin angle: 0 from the heart of the Cloud back, easing up to 1 as it clears. */
@@ -98,6 +100,7 @@ export function celebrationView(spans: CelebrationSpans, progress: number): Cele
     trail: 1 - smooth(u / C.trailGone),
     cloud: u,
     veil: smooth((u - (C.coverFrom - C.rampIn)) / C.rampIn) * (1 - smooth((u - C.coverTo) / C.rampOut)),
+    blush: smooth((u - (C.coverFrom - C.rampIn)) / (C.coverTo + C.rampOut - (C.coverFrom - C.rampIn))),
     inside: progress >= heart,
     spinWeight: smooth((progress - heart) / (spans.cloud.to - heart)),
     closing,

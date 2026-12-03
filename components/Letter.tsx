@@ -4,9 +4,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import WriteOnText from "@/components/WriteOnText";
 import { LETTER } from "@/content/memories";
 import { PINYON } from "@/lib/fonts/pinyon";
+import { celebrationView } from "@/lib/celebration";
 import { letterView, liftFor } from "@/lib/letter";
 import { subscribe } from "@/lib/scroll";
-import { phaseOf, type Timeline } from "@/lib/timeline";
+import type { Timeline } from "@/lib/timeline";
 import { layoutText } from "@/lib/write-on";
 
 /**
@@ -31,8 +32,6 @@ const BELOW_BASELINE = 0.5;
 const LIFT_MARGIN = 18;
 /** How far past the top of the screen the card goes when it lifts away for the Celebration, in pixels (its shadow included). */
 const AWAY_MARGIN = 60;
-
-const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** One paragraph of the body laid out as lines of real Pinyon letters. */
 function useParagraphs() {
@@ -113,7 +112,7 @@ export default function Letter({ timeline }: { timeline: Timeline }) {
     let last = "";
     return subscribe((progress) => {
       const view = letterView(timeline.letter, progress, lineCount);
-      const away = smooth(phaseOf(timeline.celebration.cardAway, progress));
+      const { away } = celebrationView(timeline.celebration, progress);
       const el = card.current;
       if (!el) return;
 

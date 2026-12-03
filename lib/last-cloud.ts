@@ -38,7 +38,7 @@ export type LastCloud = {
   readonly camera: OrthographicCamera;
   resize(aspect: number): void;
   /** Shapes the Cloud for this moment and tints it (`sky` is the Sky's Cloud tint here). Returns whether any of it is showing. */
-  update(view: Pick<CelebrationView, "cloud" | "veil">, sky: readonly [number, number, number]): boolean;
+  update(view: Pick<CelebrationView, "cloud" | "veil" | "blush">, sky: readonly [number, number, number]): boolean;
   dispose(): void;
 };
 
@@ -91,11 +91,11 @@ export function createLastCloud(): LastCloud {
       const C = LAST_CLOUD;
       const form = clamp01(u / C.coverFrom);
       const clear = clamp01((u - C.coverTo) / (1 - C.coverTo));
-      // Rose while it gathers, blush by the time it thins: the change happens while it is solid.
-      const turn = smooth((u - (C.coverFrom - C.rampIn)) / (C.coverTo + C.rampOut - (C.coverFrom - C.rampIn)));
-      const r = sky[0] + (BLUSH[0] - sky[0]) * turn;
-      const g = sky[1] + (BLUSH[1] - sky[1]) * turn;
-      const b = sky[2] + (BLUSH[2] - sky[2]) * turn;
+      // Rose while it gathers, blush by the time it thins.
+      const tint = view.blush;
+      const r = sky[0] + (BLUSH[0] - sky[0]) * tint;
+      const g = sky[1] + (BLUSH[1] - sky[1]) * tint;
+      const b = sky[2] + (BLUSH[2] - sky[2]) * tint;
 
       cover.scale.set(2 * aspect, 2, 1);
       const coverMaterial = cover.material as MeshBasicMaterial;

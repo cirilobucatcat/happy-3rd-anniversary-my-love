@@ -190,9 +190,9 @@ export function buildTimeline(chapters: readonly Chapter[], options: TimelineOpt
   const cloudFrom = celebrationStart + SCREENS.cardAway;
   const closingFrom = cloudFrom + SCREENS.lastCloud;
   const closingTo = closingFrom + SCREENS.closing;
-  const celebration = closingTo + SCREENS.hold - celebrationStart;
-  spacers.push({ kind: "celebration", screens: celebration });
-  const total = celebrationStart + celebration;
+  const celebrationScreens = closingTo + SCREENS.hold - celebrationStart;
+  spacers.push({ kind: "celebration", screens: celebrationScreens });
+  const total = celebrationStart + celebrationScreens;
 
   const p = (screens: number) => screens / total;
   const memories = rawMemories.map((m): TimelineMemory => ({ index: m.index, chapterId: m.chapterId, from: p(m.from), to: p(m.to), motion: m.motion }));

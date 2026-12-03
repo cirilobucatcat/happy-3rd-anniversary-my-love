@@ -105,7 +105,7 @@ body {
   width: 100%;
 }
 
-/* Layers, back to front: Sky (0), the WebGL stage with Clouds, Memories and the Flyers (2), the Intro, Chapter openers, the Letter and the Celebration (3), the HUD (4), the gate (60). */
+/* Layers, back to front: Sky (0; in the Celebration the blush backdrop), the WebGL stage with Clouds, Memories and the Flyers (2; in the Celebration the standing Flyers, their shadow, the Confetti and, over them, the last Cloud), the Intro, Chapter openers, the Letter and the Celebration (3), the HUD (4), the gate (60). */
 
 /* ---------- Locked: the gate hides the site and the page cannot scroll until the Unlock question is answered ---------- */
 

@@ -238,6 +238,19 @@ describe("standing upright for the Celebration", () => {
     for (const who of ["her", "him"] as const) expect(leanOf(model, who)).toBeCloseTo(30, -0.5);
   });
 
+  it.each(MODELS)("%s stands with both people facing straight along +x, so the Celebration shows them from the front", async (_name, load) => {
+    const model = await load();
+    standUpright(model, 1);
+    model.updateMatrixWorld(true);
+    for (const who of ["her", "him"] as const) {
+      const node = model.getObjectByName(who)!;
+      const facing = node.localToWorld(new Vector3(1, 0, 0)).sub(node.getWorldPosition(new Vector3())).normalize();
+      // Within about 2 degrees of +x, the way the rig turns to face the camera.
+      expect(Math.abs(facing.z)).toBeLessThan(0.035);
+      expect(facing.x).toBeGreaterThan(0.99);
+    }
+  });
+
   it.each(MODELS)("%s keeps her hair and skirt streaming back when standing, a breeze behind them", async (_name, load) => {
     const model = await load();
     standUpright(model, 1);

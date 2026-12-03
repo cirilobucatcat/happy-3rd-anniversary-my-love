@@ -102,7 +102,8 @@ const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshB
 shadow.rotation.x = -Math.PI / 2;
 scene.add(shadow);
 
-// Framed head to shoes with room round them, from in front and a little above (the Celebration camera's angle).
+// Framed head to shoes with room round them, from in front and a little above, so the shadow under them shows (the
+// Celebration's own camera is level).
 const camera = new THREE.PerspectiveCamera(35, W / H, 0.05, 50);
 camera.position.set(0, 0.68, 3.4);
 camera.lookAt(0, 0.5, 0);

@@ -320,9 +320,8 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
       ? z
       : CAMERA.distance - ((x - cam.position[0]) * forward.x + (y - cam.position[1]) * forward.y + (z - cam.position[2]) * forward.z);
 
-  const draw = (progress: number) => {
+  const draw = (progress: number, view = celebrationView(timeline.celebration, progress)) => {
     if (contextWatch.lost) return; // nothing to draw into until the browser gives the context back
-    const view = celebrationView(timeline.celebration, progress);
 
     // Camera: fixed (drifting a few degrees) until the dive, then behind the Flyers, then in front of them from the Turn-around on (see lib/camera-rig.ts).
     const cam = cameraRig.cameraAt(progress);
@@ -531,7 +530,7 @@ export function createStage(container: HTMLElement, options: StageOptions, deps:
       const view = celebrationView(timeline.celebration, progress);
       spinAngle = spin ? spin.step(dt, view.spinWeight) : 0;
       confettiSince = stepConfetti(confettiSince, view, dt);
-      draw(progress);
+      draw(progress, view);
     },
 
     dispose() {

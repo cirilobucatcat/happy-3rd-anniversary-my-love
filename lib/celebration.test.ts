@@ -23,6 +23,7 @@ describe("celebrationView: what the Celebration shows at each point of the scrol
       trail: 1,
       cloud: 0,
       veil: 0,
+      blush: 0,
       inside: false,
       spinWeight: 0,
       closing: 0,

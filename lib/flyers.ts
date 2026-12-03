@@ -34,7 +34,11 @@ export const RIM_COLOR = 0xff5fa2;
 /** How strongly the pink rim glows at the edges (it was 0.9 when the Flyers were all black). */
 export const RIM_STRENGTH = 0.45;
 export const RIM_KEY = "flyers-rim";
-/** The node that leans the whole pair forward to fly, with both people built standing under it (in couple.glb too). */
+/**
+ * The node that holds the whole pair's flying pose, with both people built standing and facing +x under it (in
+ * couple.glb too): the forward lean, and in the built-in couple also its small turn towards the camera. Standing upright
+ * undoes all of it, so they face her.
+ */
 export const POSE_NODE = "flying_pose";
 const GLB_MAGIC = 0x46546c67; // "glTF", little endian
 
@@ -96,6 +100,7 @@ function cone(base: Vector3, apex: Vector3, radius: number, material: Material, 
 /** How far the pair leans forward to fly (radians, about 30 degrees). */
 const LEAN = (30 * Math.PI) / 180;
 const point = (x: number, y: number, z = 0) => new Vector3(x, y, z);
+const Y_AXIS = new Vector3(0, 1, 0);
 const Z_AXIS = new Vector3(0, 0, 1);
 
 type Look = { skin: Material; hair: Material; top: Material; legs: Material };
@@ -156,6 +161,7 @@ export function buildPlaceholderCouple(): Group {
   const pose = new Group();
   pose.name = POSE_NODE;
   pose.rotation.z = -LEAN; // leaning forward = towards +x
+  // (The arms below are built in this frame, before the pose also takes the pair's turn towards the camera.)
   pose.add(her, him);
   couple.add(pose);
   couple.updateMatrixWorld(true);
@@ -174,14 +180,15 @@ export function buildPlaceholderCouple(): Group {
   const himOuter = shoulderOf(him, -0.07);
   pose.add(limb(himOuter, himOuter.clone().add(inFlight(-0.2, -0.22, -0.06)), 0.026, suit));
 
-  // Turn the pair a little towards the camera so two people read, instead of one silhouette hiding the other.
-  couple.rotation.y = -0.45;
+  // Turn the pair a little towards the camera so two people read in flight, instead of one silhouette hiding the other.
+  // It is part of the flying pose (turn, then lean), so standing upright faces them straight at her again.
+  pose.quaternion.premultiply(new Quaternion().setFromAxisAngle(Y_AXIS, -0.45));
   return normalize(couple);
 }
 
 /* ---------- Standing upright, for the Celebration ---------- */
 
-const STANDING = new Quaternion();
+const UPRIGHT = new Quaternion();
 /** Each model's pose node and the turn it flies with, found once (a model without the node is remembered as null). */
 const poses = new WeakMap<Object3D, { node: Object3D; flying: Quaternion } | null>();
 
@@ -203,7 +210,7 @@ function poseOf(model: Object3D) {
 export function standUpright(model: Object3D, amount: number): void {
   const pose = poseOf(model);
   if (!pose) return;
-  pose.node.quaternion.copy(pose.flying).slerp(STANDING, Math.min(1, Math.max(0, amount)));
+  pose.node.quaternion.copy(pose.flying).slerp(UPRIGHT, Math.min(1, Math.max(0, amount)));
 }
 
 /**

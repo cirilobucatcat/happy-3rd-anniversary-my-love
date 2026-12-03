@@ -97,51 +97,61 @@ function colourOf(i: number, heart: boolean): ConfettiPiece["colour"] {
   return CONFETTI_COLOURS[r < 0.35 ? 0 : r < 0.6 ? 1 : r < 0.85 ? 2 : 3];
 }
 
+/** Piece `i`'s tumble about one axis (channel `k`), `t` seconds after it left, between a slow and a fast turn rate. */
+function spinOf(i: number, k: number, slow: number, fast: number, t: number): number {
+  return hash(i, k) * 2 * Math.PI + (slow + (fast - slow) * hash(i, k + 10)) * t * (hash(i, k + 20) < 0.5 ? -1 : 1);
+}
+
+const blankPiece = (): ConfettiPiece => ({ x: 0, y: 0, depth: 0, rotation: [0, 0, 0], shape: "paper", colour: CONFETTI_COLOURS[0], width: 0, height: 0, alpha: 0 });
+
+/** Piece `i`, `seconds` after the burst, written into `out` (so drawing every frame makes no garbage). */
+function placePiece(i: number, seconds: number, out: ConfettiPiece): ConfettiPiece {
+  const B = BURST;
+  const heart = i % HEART_EVERY === HEART_EVERY / 2 - 1;
+  const side = i % 2 === 0 ? -1 : 1;
+  const tau = seconds - hash(i, 0) * B.stagger;
+  const t = Math.max(0, tau);
+
+  // Across: from just off its side towards where it will fall, slowed by the air, with a sway once it is falling.
+  const x0 = side * B.fromX;
+  const xTo = -1 + 2 * hash(i, 1);
+  const sway = B.sway * Math.sin(t * (1.6 + 1.4 * hash(i, 2)) + hash(i, 3) * 2 * Math.PI) * smooth(t / 1.5);
+  out.x = x0 + (xTo - x0) * (1 - Math.exp(-t / B.dragX)) + sway;
+
+  // Up: thrown up, slowed by the air until it falls at its own gentle speed; below the bottom it starts again at the top.
+  const up = B.up + B.upExtra * hash(i, 4);
+  const fall = B.fall + B.fallExtra * hash(i, 5);
+  let y = B.fromY + B.spreadY * hash(i, 6) + (up + fall) * B.dragY * (1 - Math.exp(-t / B.dragY)) - fall * t;
+  if (y < B.bottom) {
+    const span = B.top - B.bottom;
+    y = B.bottom + ((((y - B.bottom) % span) + span) % span);
+  }
+  out.y = y;
+
+  // The tumble: paper flips over and over; a heart turns more gently, so it still reads as a heart.
+  if (heart) {
+    out.rotation[0] = 0.35 * Math.sin(spinOf(i, 11, 1.2, 2, t));
+    out.rotation[1] = spinOf(i, 12, 1.2, 2.2, t);
+    out.rotation[2] = 0.3 * Math.sin(spinOf(i, 13, 1, 1.8, t));
+  } else {
+    out.rotation[0] = spinOf(i, 11, 2, 6, t);
+    out.rotation[1] = spinOf(i, 12, 2, 5, t);
+    out.rotation[2] = spinOf(i, 13, 1, 3, t);
+  }
+
+  const scale = 1 - SIZE.vary / 2 + SIZE.vary * hash(i, 7);
+  out.depth = -1 + 2 * hash(i, 8);
+  out.shape = heart ? "heart" : "paper";
+  out.colour = colourOf(i, heart);
+  out.width = (heart ? SIZE.heart : SIZE.paperWidth) * scale;
+  out.height = (heart ? SIZE.heart : SIZE.paperHeight) * scale;
+  out.alpha = tau <= 0 ? 0 : smooth(tau / B.fadeIn);
+  return out;
+}
+
 /** Every piece, `seconds` after the burst. Pure: the same time always gives the same pieces. */
 export function confettiPieces(seconds: number): ConfettiPiece[] {
-  const B = BURST;
-  const pieces: ConfettiPiece[] = [];
-  for (let i = 0; i < CONFETTI_COUNT; i++) {
-    const heart = i % HEART_EVERY === HEART_EVERY / 2 - 1;
-    const side = i % 2 === 0 ? -1 : 1;
-    const tau = seconds - hash(i, 0) * B.stagger;
-    const t = Math.max(0, tau);
-
-    // Across: from just off its side towards where it will fall, slowed by the air, with a sway once it is falling.
-    const x0 = side * B.fromX;
-    const xTo = -1 + 2 * hash(i, 1);
-    const sway = B.sway * Math.sin(t * (1.6 + 1.4 * hash(i, 2)) + hash(i, 3) * 2 * Math.PI) * smooth(t / 1.5);
-    const x = x0 + (xTo - x0) * (1 - Math.exp(-t / B.dragX)) + sway;
-
-    // Up: thrown up, slowed by the air until it falls at its own gentle speed; below the bottom it starts again at the top.
-    const up = B.up + B.upExtra * hash(i, 4);
-    const fall = B.fall + B.fallExtra * hash(i, 5);
-    let y = B.fromY + B.spreadY * hash(i, 6) + (up + fall) * B.dragY * (1 - Math.exp(-t / B.dragY)) - fall * t;
-    if (y < B.bottom) {
-      const span = B.top - B.bottom;
-      y = B.bottom + ((((y - B.bottom) % span) + span) % span);
-    }
-
-    // The tumble: paper flips over and over; a heart turns more gently, so it still reads as a heart.
-    const spin = (k: number, slow: number, fast: number) => hash(i, k) * 2 * Math.PI + (slow + (fast - slow) * hash(i, k + 10)) * t * (hash(i, k + 20) < 0.5 ? -1 : 1);
-    const rotation: [number, number, number] = heart
-      ? [0.35 * Math.sin(spin(11, 1.2, 2)), spin(12, 1.2, 2.2), 0.3 * Math.sin(spin(13, 1, 1.8))]
-      : [spin(11, 2, 6), spin(12, 2, 5), spin(13, 1, 3)];
-
-    const scale = 1 - SIZE.vary / 2 + SIZE.vary * hash(i, 7);
-    pieces.push({
-      x,
-      y,
-      depth: -1 + 2 * hash(i, 8),
-      rotation,
-      shape: heart ? "heart" : "paper",
-      colour: colourOf(i, heart),
-      width: (heart ? SIZE.heart : SIZE.paperWidth) * scale,
-      height: (heart ? SIZE.heart : SIZE.paperHeight) * scale,
-      alpha: tau <= 0 ? 0 : smooth(tau / B.fadeIn),
-    });
-  }
-  return pieces;
+  return Array.from({ length: CONFETTI_COUNT }, (_, i) => placePiece(i, seconds, blankPiece()));
 }
 
 /**
@@ -269,6 +279,7 @@ export function createConfetti(): Confetti {
   const turn = new Quaternion();
   const euler = new Euler();
   const size = new Vector3();
+  const piece = blankPiece();
   let showing = false;
 
   return {
@@ -284,7 +295,8 @@ export function createConfetti(): Confetti {
       material.uniforms.uOpacity.value = Math.min(1, opacity);
       const [cx, cy, cz] = frame.centre;
       const reach = Math.min(DEPTH_REACH * frame.unit, 0.5 * frame.distance);
-      confettiPieces(since!).forEach((piece, i) => {
+      for (let i = 0; i < CONFETTI_COUNT; i++) {
+        placePiece(i, since!, piece);
         // Nearer the camera the view is narrower, so a piece is placed by its share of the view at its own depth.
         const near = piece.depth * reach;
         const halfHeight = (frame.distance - near) * frame.tanHalfFov;
@@ -293,7 +305,7 @@ export function createConfetti(): Confetti {
         size.set(piece.width * frame.unit, piece.height * frame.unit, 1);
         mesh.setMatrixAt(i, matrix.compose(at, turn, size));
         alpha.setX(i, piece.alpha);
-      });
+      }
       mesh.instanceMatrix.needsUpdate = true;
       alpha.needsUpdate = true;
     },
