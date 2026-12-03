@@ -40,4 +40,4 @@ Where each acceptance criterion below is checked: 1 in 08a and 08b; 2 in 08a to 
 - [x] `?debug` shows about 54 screens and about 5.8 minutes. (55.3 screens and 5:59 since ticket 09 added the Sign-off and the Celebration; see 08e.)
 - [x] Phone (portrait) and laptop both frame the climb well, and the plain list and reduced motion still carry the whole story.
 - [x] Tests cover the new seams: the face-on camera mode, the Turn-around placement, the Year 3 route, and the Sky mood by Chapter.
-- [x] The "steady pace" check in `lib/route.test.ts` is back to a whole-path bound of 2.2 (ticket 06 loosened it to 4.5 while every Year took 16.4 screens against a short opening and Turn-around), and the pacing test in `lib/timeline.test.ts` is back to about 5.8 minutes.
+- [x] The "steady pace" check in `lib/route.test.ts` is back to a whole-path bound of 2.2 (ticket 06 loosened it to 4.5 while every Year took 16.4 screens against a short opening and Turn-around), and the pacing test in `lib/timeline.test.ts` is back to about 5.8 minutes. (About 6 minutes since ticket 09 added the Sign-off and the Celebration, and checked part by part; see 08e.)

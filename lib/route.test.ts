@@ -181,7 +181,9 @@ describe("routeForAspect (fitted to the viewport, then over the Sea)", () => {
       // so a stretch's pace is how fast the Flyers cross the screen; from the dive on the camera follows them through
       // the world, so it is how fast the world streams past. Those are about twenty times apart in world units by design,
       // so each stretch is held to 2.2 against the others seen the same way, as every stretch was when the whole path
-      // was side-on (ticket 06 loosened that to 4.5 while every Year took 16.4 screens). The slow-down itself is left out.
+      // was side-on (ticket 06 loosened that to 4.5 while every Year took 16.4 screens). The stretches run on from one to
+      // the next, a Year from the heart of one Cloud pass to the next, so only the slow-down itself is left out. The dive's
+      // second half opens Year 2's: the camera switches inside that Cloud, so it belongs to neither way of seeing alone.
       const route = routeForAspect(aspect, SCHEDULE);
       const pace = (from: number, to: number) => (route.distanceAt(to) - route.distanceAt(from)) / (to - from);
       const firstPass = SCHEDULE.passes[0];
@@ -190,9 +192,9 @@ describe("routeForAspect (fitted to the viewport, then over the Sea)", () => {
         pace(firstPass.centre, DIVE.centre), // Year 1
       ];
       const followed = [
-        pace(DIVE.to, TURN_AROUND.centre), // Year 2, from the pull-out over the Sea to the pull-up
+        pace(DIVE.centre, TURN_AROUND.from), // Year 2: out of the dive, over the Sea, and the pull-up
         pace(TURN_AROUND.from, TURN_AROUND.to), // the Turn-around
-        pace(TURN_AROUND.centre, SCHEDULE.restFrom), // Year 3, the Face-on climb
+        pace(TURN_AROUND.to, SCHEDULE.restFrom), // Year 3: the Face-on climb
       ];
       for (const stretches of [sideOn, followed]) {
         expect(Math.min(...stretches)).toBeGreaterThan(0);

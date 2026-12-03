@@ -9,6 +9,8 @@ import { SCREENS, buildTimeline, phaseOf, relaxedSeconds, scheduleOf } from "@/l
 const timeline = buildTimeline(CHAPTERS);
 /** Year 3's pictures, hanging in the open Sky (the scene tells them from Year 2's by `over`). */
 const skyFlyBys = timeline.flyBys.filter((f) => f.over === "sky");
+/** A Chapter's first Memory. */
+const firstOf = (chapterId: string) => timeline.memories.find((m) => m.chapterId === chapterId)!;
 const sweep = (from: number, to: number, n = 40) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
 
 describe("buildTimeline: where everything happens along the scroll", () => {
@@ -124,7 +126,6 @@ describe("buildTimeline: where everything happens along the scroll", () => {
 
   it("has a Cloud pass at each of the three Chapter changes, and none elsewhere", () => {
     expect(timeline.passes).toHaveLength(3);
-    const firstOf = (chapterId: string) => timeline.memories.find((m) => m.chapterId === chapterId)!;
     const lastOf = (chapterId: string) => [...timeline.memories].reverse().find((m) => m.chapterId === chapterId)!;
     CHAPTERS.slice(0, -1).forEach((chapter, i) => {
       const pass = timeline.passes[i];
@@ -143,7 +144,7 @@ describe("buildTimeline: where everything happens along the scroll", () => {
 
   it("writes each Chapter title in full before that Chapter's first Memory emerges", () => {
     for (const chapter of timeline.chapters) {
-      const first = timeline.memories.find((m) => m.chapterId === chapter.id)!;
+      const first = firstOf(chapter.id);
       expect(chapter.titleFrom).toBeLessThan(chapter.titleTo);
       expect(chapter.titleTo).toBeLessThanOrEqual(first.from);
       // ...and has cleared the screen by then, so the first Memory is not competing with it.
@@ -215,7 +216,7 @@ describe("the Intro", () => {
 describe("Chapter openers", () => {
   it("writes each date after its title has begun, and has it complete before the first Memory emerges", () => {
     for (const chapter of timeline.chapters) {
-      const first = timeline.memories.find((m) => m.chapterId === chapter.id)!;
+      const first = firstOf(chapter.id);
       expect(chapter.dateFrom).toBeGreaterThan(chapter.titleFrom);
       expect(chapter.dateTo).toBeGreaterThan(chapter.dateFrom);
       expect(chapter.dateTo).toBeLessThanOrEqual(chapter.fadeFrom);
@@ -309,9 +310,8 @@ describe("pacing", () => {
     expect(relaxedSeconds(timeline)).toBeLessThanOrEqual(375);
   });
 
-  it("keeps to the budget section by section: Intro 0.7, titles 8.0, How we met 3.6, Year 1 14.4, Years 2 and 3 9.6 each, the Letter about 7.1, the Celebration 2.9", () => {
+  it("keeps to the budget part by part: Intro 0.7, titles 8.0, How we met 3.6, Year 1 14.4, Years 2 and 3 9.6 each, the Letter about 7.1, the Celebration 2.9", () => {
     const screens = (progress: number) => progress * timeline.scrollScreens;
-    const firstOf = (chapterId: string) => timeline.memories.find((m) => m.chapterId === chapterId)!;
     const [met, year1, year2, year3] = timeline.chapters;
     expect(screens(met.from)).toBeCloseTo(0.7, 6);
     const titles = timeline.chapters.reduce((sum, c) => sum + screens(firstOf(c.id).from - c.from), 0);
