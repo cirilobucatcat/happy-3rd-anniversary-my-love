@@ -6,7 +6,7 @@ Slice 6 of 6 of [08: Year 3 face-on climb](08-year-3-face-on-climb.md). Needs a 
 
 - **Frame rate:** scroll the whole story on the iPhone 15 (Safari, and the app the link goes through) and note where it stutters. The things to watch are the Sea shader and the doubled Flyers for the reflection (Year 2), the Cloud count along both routes, the dive and Turn-around Cloud passes, and the Celebration (ticket 09): the Confetti while she spins the Flyers.
 - **Memory:** at most 4 photo textures held at once, with the 36 real pictures in, not placeholders. Watch for the page being reloaded by Safari.
-- **Feel:** the dive, the Turn-around, the Face-on climb, the Letter and the Celebration. Does the camera swing read as smooth? Is the Letter card clear of the Flyers? Does a sideways drag spin the Flyers while an up-or-down swipe still scrolls?
+- **Feel:** the dive, the Turn-around, the Face-on climb, the Letter and the Celebration. Does the camera swing read as smooth? Are Year 3's pictures on screen long enough? (Each one is in view for only about a quarter of its 0.8 screens, about 1.5 seconds at a relaxed pace; see 08e.) Is the Letter card clear of the Flyers? Does a sideways drag spin the Flyers while an up-or-down swipe still scrolls?
 - **Other open items from ticket 05:** the keyboard on the gate, the song and sound button, a timed read-through of the whole story.
 - **Fix what it finds.** A cheap fix goes straight in (fewer Clouds, a smaller Sea plane, a lower pixel ratio). Anything bigger becomes its own ticket.
 

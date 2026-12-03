@@ -1,6 +1,6 @@
 # Spec: Happy 3rd Year, My Love
 
-Status: draft v5, 2026-12-03; the Celebration is built (ticket 09, 2026-12-03). v5 added the Celebration after the Letter: the Flyers standing full size on a light-blush backdrop, spun by dragging, with Confetti and the Closing line on top; the Letter gains a Sign-off; work now 9 slices. v4, 2026-11-09, added the Sea and the camera that follows the Flyers.
+Status: draft v5, 2026-12-03; the Year 3 Face-on climb (ticket 08, finished by 08e) and the Celebration (ticket 09) are built, 2026-12-03; only the real iPhone pass (08f) is left. v5 added the Celebration after the Letter: the Flyers standing full size on a light-blush backdrop, spun by dragging, with Confetti and the Closing line on top; the Letter gains a Sign-off; work now 9 slices. v4, 2026-11-09, added the Sea and the camera that follows the Flyers.
 Supersedes `ARCHITECTURE.md` where they differ (3D Flyers, GSAP kept, Next.js, the length target). Tickets are in `issues/`.
 
 ## Problem
@@ -58,7 +58,7 @@ Full definitions live in `GLOSSARY.md`.
   - Plain list: after the Letter, the Closing line above a still picture of the Flyers standing, made once from `couple.glb`.
   - As built: the last Cloud is drawn over the whole screen (the Flyers rise into it and it closes from the top), and the switch to the backdrop, the Celebration camera and the upright pose happens at its heart, while it covers everything. The Flyers stand at the end of the Year 3 climb, so nothing else moves. The camera is level, in front of them, and frames the whole turning couple (whatever way they face) below the Closing line: on a phone the width decides their size (about a third of the screen's height), on a laptop the height (a little under half). The spin angle eases back to facing her across the second half of the Cloud. The still picture is `public/celebration/flyers.png`, made by `npm run make-celebration-still` in headless Edge, Chrome or Chromium.
 - Phone first (iPhone 15, Safari), must also work on a laptop.
-- Self-paced scrolling, about 5.8 minutes (agreed 2026-11-09, up from about 4). Layout: Intro 0.7 screens, four Chapter titles 2.0 each (8.0), How we met 3 Memories and Year 1 12 Memories at 1.2 screens each (18.0), Year 2 and Year 3 24 Fly-by Memories at 0.8 each (19.2), and the Letter section about 7.8, so the page is about 54 screens long. At a relaxed 6.5 seconds a screen that is about 5.8 minutes, with each Pop-out Memory about 8 seconds, each Fly-by about 5, and the Letter section about a minute. A longer Letter simply scrolls for longer (about 28 words a screen, within limits). `?debug` shows the estimate; the pace and the layout are `RELAXED_SECONDS_PER_SCREEN` and `SCREENS` in `lib/timeline.ts`. (Before 2026-11-09 the page was about 38 screens, about 4 minutes, with 18 Memories at 1.2 screens.) Ticket 09 moved the Closing line and its hold (1.3) out of the Letter, added the Sign-off (0.6) to it, and added the Celebration (2.9). With the placeholder Letter (92 words) the page is now about 55.3 screens and 6.0 minutes; the planned 56.2 screens and 6.1 minutes assumed a 110-word Letter.
+- Self-paced scrolling, about 6 minutes. Layout: Intro 0.7 screens, four Chapter titles 2.0 each (8.0), How we met 3 Memories and Year 1 12 Memories at 1.2 screens each (3.6 and 14.4), Year 2 and Year 3 12 Fly-by Memories each at 0.8 (9.6 each), the Letter section about 7.1 (the Flyers' slow-down with the card coming up 2.0, greeting 0.6, body about 3.9 for a 110-word Letter, Sign-off 0.6), and the Celebration 2.9. That is about 55.9 screens and 6.1 minutes for a 110-word Letter; with the placeholder Letter (92 words) the page is 55.3 screens and `?debug` says about 5:59. At a relaxed 6.5 seconds a screen each Pop-out Memory takes about 8 seconds, each Fly-by about 5, the Letter section about 45 and the Celebration about 20. A longer Letter simply scrolls for longer (about 28 words a screen, within limits). `?debug` shows the estimate; the pace and the layout are `RELAXED_SECONDS_PER_SCREEN` and `SCREENS` in `lib/timeline.ts`, and the pacing test in `lib/timeline.test.ts` holds every section to this budget. History: about 38 screens and 4 minutes (18 Memories) before 2026-11-09; about 54 screens and 5.8 minutes once there was a Memory for every Month and the Fly-bys of Years 2 and 3 took 0.8 screens each (the Letter section was then 7.8, with the Closing line and its hold on the card); about 6 minutes since ticket 09 moved the Closing line and its hold (1.3) out of the Letter, added the Sign-off (0.6) and added the Celebration (2.9). The 56.2 screens planned for ticket 09 assumed a 110-word Letter.
 - Placeholder photos until real ones are supplied: 39 (3 for How we met, 12 for each Year).
 - Placeholder dates: Day 1 is 2024-02-14 and the Anniversary is 2027-02-14, which is Day 1,097 (it spans the 2024-02-29 leap day). The user said "Feb 14 for now" without a year; the years are inferred because Feb 14, 2026 has already passed. From 2026-11-07 the Anniversary is 99 days away. Day 1 is the day they became a couple, confirmed by the user.
 - GSAP + ScrollTrigger are kept.
@@ -115,6 +115,8 @@ components/FlyersCanvas.tsx loaded with next/dynamic, ssr: false
 lib/scroll.ts               progress value + subscribe(fn(progress, dt))
 lib/scene.ts  lib/flyers.ts  lib/route.ts
 lib/camera-rig.ts           the camera for every mode (fixed, Chase camera, face-on) and its blends   [new]
+lib/sea-route.ts            the Flight path over the Sea (Year 2), in world units                    [new]
+lib/climb-route.ts          the pull-up, the Turn-around and the Face-on climb (Year 3)              [new]
 lib/sea.ts                  the Sea, its horizon, wake, spray and reflection                         [new]
 lib/fly-by.ts               how clear a Fly-by picture is, from its distance to the Flyers          [new]
 content/memories.ts         the only content file: SITE, CHAPTERS, letter, gate, song
@@ -176,6 +178,7 @@ A content test checks that each Year has 12 Memories and How we met has its Capt
   2. **Year 2** (the Sea): in world units, followed by the Chase camera. Level flight just above the water with a gentle S-weave toward each picture on alternating sides, slight swoops, and banking into each turn. The Flyers ease slower as they come alongside a picture and speed up between pictures.
   3. **Year 3** (the Face-on climb): in world units, followed by the face-on camera. It starts with the Turn-around (pull up out of the Sea, swing round inside the Year 2 to Year 3 Cloud pass), then climbs straight up with a slight sway, and slows to a stop face on below the Letter card.
 - Scroll progress selects the position along the path.
+- A steady pace: no stretch flies more than 2.2 times as fast as another seen the same way (`lib/route.test.ts`). Up to the dive the camera is fixed, so pace is how fast the Flyers cross the screen (How we met against Year 1); from the dive on it follows them, so pace is how fast the world streams past (Year 2, the Turn-around and Year 3). In world units the two are about twenty times apart by design (ADR 0002), so they are not compared with each other. Only the slow-down under the Letter is left out.
 
 ### Fly-by
 
@@ -234,7 +237,7 @@ Slices 1 to 3 need nothing from you. Slice 4 is the first one that needs your co
 ## Testing
 
 - `npm run dev` for development; `npm run build` and serve `out/` for production-like checks.
-- Headless Edge screenshots at phone and laptop sizes.
+- Headless Chrome (or Edge) screenshots at phone and laptop sizes.
 - `?p=0.4` jumps to any scroll position.
 - Final check on a real iPhone, in Safari and in the app the link will be sent through. Slices 7 and 8 add a moving camera, the Sea and 36 pictures, so the real-device frame rate and memory pass from ticket 05 must be done again after them.
 

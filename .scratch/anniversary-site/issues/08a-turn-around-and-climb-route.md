@@ -13,7 +13,7 @@ Slice 1 of 6 of [08: Year 3 face-on climb](08-year-3-face-on-climb.md). Read tha
 
 **Blocked by:** 07: Year 2 over the Sea.
 
-**Status:** done (branch `ticket-08a-08b`, not merged)
+**Status:** done (branch `ticket-08a-08b`, merged into main)
 
 **Needs from the Creator:** nothing.
 

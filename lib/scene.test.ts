@@ -552,14 +552,15 @@ describe("createStage", () => {
       }
     });
 
-    const skyFlyBy = (k: number) => timeline.skyFlyBys[k];
+    const skyFlyBys = timeline.flyBys.filter((f) => f.over === "sky");
+    const skyFlyBy = (k: number) => skyFlyBys[k];
     const reflectionOn = (card: Object3D) => card.children.some((o) => o.type === "Group" && o.visible && o.scale.y === -1);
 
     it("hangs Year 3's pictures in the Sky: each is lost in the haze far away, drawn while the Flyers climb past it, and gone again after", async () => {
       current = make();
       await current.ready;
       current.resize(390, 844);
-      timeline.skyFlyBys.forEach((f) => expect(timeline.memories[f.index].chapterId).toBe("year-3"));
+      skyFlyBys.forEach((f) => expect(timeline.memories[f.index].chapterId).toBe("year-3"));
       for (const k of [0, 1, 5, 11]) {
         const card = stage().memories[skyFlyBy(k).index];
         const drawnAt = (p: number) => {

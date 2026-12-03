@@ -13,7 +13,7 @@ Slice 2 of 6 of [08: Year 3 face-on climb](08-year-3-face-on-climb.md).
 
 **Blocked by:** 08a: Turn-around and climb route.
 
-**Status:** done (branch `ticket-08a-08b`, not merged)
+**Status:** done (branch `ticket-08a-08b`, merged into main)
 
 **Needs from the Creator:** nothing.
 

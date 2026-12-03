@@ -53,4 +53,4 @@
 **Left for later**
 
 - Frame rate and memory on a real iPhone 15 (Safari and the app the link goes through); the Sea shader, the extra sprites and the doubled Flyers for the reflection are the things to watch. The swiftshader screenshots cannot say anything about this.
-- Ticket 08: the Turn-around at the end of Year 2, the Face-on climb, stars, and bringing the pacing tests back to their tighter bounds.
+- Ticket 08 (done 2026-12-03, slices 08a to 08e): the Turn-around at the end of Year 2, the Face-on climb, stars, and the pacing tests back to their tighter bounds. The Year 3 stand-in described above is gone. The real-iPhone pass is still open, as ticket 08f.

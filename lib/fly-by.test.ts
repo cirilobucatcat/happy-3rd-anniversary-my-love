@@ -249,7 +249,8 @@ describe("flyByClarity in the open Sky: a picture the Flyers have climbed past d
   });
 });
 
-const skyFlyBys = timeline.skyFlyBys;
+/** Year 3's pictures, hanging in the open Sky. */
+const skyFlyBys = timeline.flyBys.filter((f) => f.over === "sky");
 const skyMemories = skyFlyBys.map((f) => all[f.index]);
 
 describe.each([
@@ -310,7 +311,7 @@ describe.each([
   });
 
   it("takes about the same share of the screen as a Pop-out Memory: about 70% of the width on a phone, up to 40% on a laptop", () => {
-    placed.forEach((p, k) => {
+    placed.forEach((_, k) => {
       const toScreen = view(skyFlyBys[k].alongside);
       const xs = corners(k, toScreen).map((c) => c.x);
       const share = (Math.max(...xs) - Math.min(...xs)) / 2;

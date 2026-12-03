@@ -81,12 +81,12 @@ By default the Flyers are a simple low-poly couple built in code (`lib/flyers.ts
 - For the Celebration the Flyers stand upright. Build both people standing, under one node named `flying_pose` that holds the forward lean (a single rotation about z); the Celebration undoes that rotation. A model without a `flying_pose` node is shown as it is. Name the two people's nodes exactly `her` and `him` so the spin turns about the point half way between them (otherwise it turns about the middle of the whole model).
 - A missing, oversized, over-budget or broken file quietly falls back to the built-in couple.
 
-The route they fly has two parts. How we met and Year 1 are the list of turns at the top of `lib/route.ts` (`TURNS` for wide screens, `PORTRAIT_TURNS` for phones held upright), fitted to the screen and ending in the dive into the Sea. Year 2 (and, for now, Year 3) is the Sea leg in `lib/sea-route.ts`: its weave, swoops and pace are the numbers at the top of that file, and the camera that follows is in `lib/camera-rig.ts`.
+The route they fly has three parts. How we met and Year 1 are the list of turns at the top of `lib/route.ts` (`TURNS` for wide screens, `PORTRAIT_TURNS` for phones held upright), fitted to the screen and ending in the dive into the Sea. Year 2 is the Sea leg in `lib/sea-route.ts`: its weave, swoops and pace are the numbers at the top of that file. Year 3 is the climb leg in `lib/climb-route.ts`: the pull-up out of the Sea, the Turn-around inside the Year 2 to Year 3 Cloud pass, and the straight Face-on climb to a stop under the Letter. The camera that follows them (behind in Year 2, in front in Year 3) is in `lib/camera-rig.ts`.
 
 ## Other commands
 
 ```bash
-npm test           # unit tests (sky mapping, scroll engine, content, gate answers, dates and Day counter, timeline and pacing, Letter reveal, Flight path and Cloud passes, the Sea route, the camera, Fly-by pictures, Cloud placement, Pop-out timing, Write-on, Flyers and their upright pose, the Celebration and its camera, the spin, the Confetti, the plain list's order, scene lifecycle and WebGL context loss, the Song player, in-app browser detection, noindex)
+npm test           # unit tests (sky mapping, scroll engine, content, gate answers, dates and Day counter, timeline and pacing, Letter reveal, Flight path and Cloud passes, the Sea route and the climb, the camera, Fly-by pictures, Cloud placement, Pop-out timing, Write-on, Flyers and their upright pose, the Celebration and its camera, the spin, the Confetti, the plain list's order, scene lifecycle and WebGL context loss, the Song player, in-app browser detection, noindex)
 npm run typecheck
 ```
 

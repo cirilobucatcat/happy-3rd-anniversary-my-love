@@ -9,9 +9,6 @@ type AudioContextClass = typeof AudioContext;
 
 let context: AudioContext | null = null;
 
-/** The shared audio context, once `unlockAudio` has run (null before the first tap, or where audio is unavailable). */
-export const audioContext = (): AudioContext | null => context;
-
 /** Call from inside a tap or key press. Safe to call again: once the context is running, later calls do nothing. */
 export function unlockAudio(): void {
   if (context?.state === "running") return;

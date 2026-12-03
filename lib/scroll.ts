@@ -100,13 +100,6 @@ export function startScroll(options: StartOptions = {}): () => void {
   return teardown;
 }
 
-/** Runs `fn` whenever ScrollTrigger recomputes layout (resize, load). Returns an unsubscribe. */
-export function onLayout(fn: () => void): () => void {
-  gsap.registerPlugin(ScrollTrigger);
-  ScrollTrigger.addEventListener("refresh", fn);
-  return () => ScrollTrigger.removeEventListener("refresh", fn);
-}
-
 /** Tells ScrollTrigger the page height changed (for instance when the plain list replaces the spacers). */
 export function refreshScroll(): void {
   gsap.registerPlugin(ScrollTrigger);

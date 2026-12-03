@@ -7,6 +7,8 @@ import { buildRoute, routeForAspect, TURNS, PORTRAIT_TURNS, visibleHalf, type Po
 import { SCREENS, buildTimeline, phaseOf, relaxedSeconds, scheduleOf } from "@/lib/timeline";
 
 const timeline = buildTimeline(CHAPTERS);
+/** Year 3's pictures, hanging in the open Sky (the scene tells them from Year 2's by `over`). */
+const skyFlyBys = timeline.flyBys.filter((f) => f.over === "sky");
 const sweep = (from: number, to: number, n = 40) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
 
 describe("buildTimeline: where everything happens along the scroll", () => {
@@ -56,12 +58,12 @@ describe("buildTimeline: where everything happens along the scroll", () => {
 
   it("hands the Sea only Year 2's 12 pictures, and hangs Year 3's 12 in the open Sky", () => {
     expect(timeline.seaFlyBys).toHaveLength(12);
-    expect(timeline.skyFlyBys).toHaveLength(12);
+    expect(skyFlyBys).toHaveLength(12);
     expect(timeline.flyBys.filter((f) => f.chapterId === "year-3")).toHaveLength(12);
     for (const f of timeline.seaFlyBys) expect(timeline.memories[f.index].chapterId).toBe("year-2");
-    for (const f of timeline.skyFlyBys) expect(timeline.memories[f.index].chapterId).toBe("year-3");
+    for (const f of skyFlyBys) expect(timeline.memories[f.index].chapterId).toBe("year-3");
     expect(timeline.seaFlyBys).toEqual(timeline.flyBys.slice(0, 12));
-    expect(timeline.skyFlyBys).toEqual(timeline.flyBys.slice(12));
+    expect(skyFlyBys).toEqual(timeline.flyBys.slice(12));
   });
 
   it("says which Fly-bys sit over water, so only those get a reflection", () => {
@@ -70,14 +72,14 @@ describe("buildTimeline: where everything happens along the scroll", () => {
 
   it("carries the sides on from Year 2 into Year 3: Year 2 ends on the right, so Year 3 opens on the left and keeps alternating", () => {
     expect(timeline.seaFlyBys[11].side).toBe("right");
-    timeline.skyFlyBys.forEach((f, k) => expect(f.side).toBe(k % 2 === 0 ? "left" : "right"));
+    skyFlyBys.forEach((f, k) => expect(f.side).toBe(k % 2 === 0 ? "left" : "right"));
   });
 
   it("gives each Year 3 picture 0.8 screens, one after another", () => {
-    timeline.skyFlyBys.forEach((f, k) => {
+    skyFlyBys.forEach((f, k) => {
       const m = timeline.memories[f.index];
       expect((m.to - m.from) * timeline.scrollScreens).toBeCloseTo(SCREENS.flyByMemory, 6);
-      if (k > 0) expect(m.from).toBeCloseTo(timeline.memories[timeline.skyFlyBys[k - 1].index].to, 9);
+      if (k > 0) expect(m.from).toBeCloseTo(timeline.memories[skyFlyBys[k - 1].index].to, 9);
     });
   });
 
@@ -86,7 +88,7 @@ describe("buildTimeline: where everything happens along the scroll", () => {
     const pass = timeline.passes[2];
     expect(year3.titleFrom).toBeGreaterThanOrEqual(pass.from);
     expect(year3.titleFrom).toBeLessThan(pass.to);
-    expect(year3.fadeTo).toBeLessThan(timeline.memories[timeline.skyFlyBys[0].index].from);
+    expect(year3.fadeTo).toBeLessThan(timeline.memories[skyFlyBys[0].index].from);
   });
 
   it("has the Flyers level over the Sea a little after the dive pass (Year 1 to Year 2) has cleared, and well before the first picture", () => {
@@ -197,16 +199,14 @@ describe("scheduleOf", () => {
 
 describe("the Intro", () => {
   it("is the first thing on the scroll, and has cleared the screen before the first Chapter title starts writing", () => {
-    expect(timeline.intro.from).toBe(0);
-    expect(timeline.intro.to).toBeGreaterThan(0);
     expect(timeline.introFade.from).toBeGreaterThan(0);
-    expect(timeline.introFade.to).toBeLessThanOrEqual(timeline.intro.to);
-    expect(timeline.intro.to).toBeLessThanOrEqual(timeline.chapters[0].titleFrom);
-    expect(timeline.chapters[0].from).toBeCloseTo(timeline.intro.to);
+    expect(timeline.introFade.to).toBeGreaterThan(timeline.introFade.from);
+    expect(timeline.introFade.to).toBeLessThanOrEqual(timeline.chapters[0].from);
   });
 
-  it("is the first of the page's invisible sections, so the page is as long as the scroll", () => {
+  it("is the first of the page's invisible sections, the scroll before the first Chapter, so the page is as long as the scroll", () => {
     expect(timeline.spacers[0].kind).toBe("intro");
+    expect(timeline.spacers[0].screens / timeline.scrollScreens).toBeCloseTo(timeline.chapters[0].from, 9);
     const total = timeline.spacers.reduce((sum, s) => sum + s.screens, 0);
     expect(total).toBeCloseTo(timeline.scrollScreens);
   });
@@ -307,6 +307,23 @@ describe("pacing", () => {
   it("takes about 6.1 minutes to scroll through at a relaxed pace, with a Memory for every Month", () => {
     expect(relaxedSeconds(timeline)).toBeGreaterThanOrEqual(355);
     expect(relaxedSeconds(timeline)).toBeLessThanOrEqual(375);
+  });
+
+  it("keeps to the budget section by section: Intro 0.7, titles 8.0, How we met 3.6, Year 1 14.4, Years 2 and 3 9.6 each, the Letter about 7.1, the Celebration 2.9", () => {
+    const screens = (progress: number) => progress * timeline.scrollScreens;
+    const firstOf = (chapterId: string) => timeline.memories.find((m) => m.chapterId === chapterId)!;
+    const [met, year1, year2, year3] = timeline.chapters;
+    expect(screens(met.from)).toBeCloseTo(0.7, 6);
+    const titles = timeline.chapters.reduce((sum, c) => sum + screens(firstOf(c.id).from - c.from), 0);
+    expect(titles).toBeCloseTo(8.0, 6);
+    expect(screens(met.to - firstOf(met.id).from)).toBeCloseTo(3.6, 6);
+    expect(screens(year1.to - firstOf(year1.id).from)).toBeCloseTo(14.4, 6);
+    expect(screens(year2.to - firstOf(year2.id).from)).toBeCloseTo(9.6, 6);
+    expect(screens(year3.to - firstOf(year3.id).from)).toBeCloseTo(9.6, 6);
+    const letter = screens(timeline.letter.signOff.to - year3.to);
+    expect(letter).toBeGreaterThan(6.9);
+    expect(letter).toBeLessThan(7.3);
+    expect(screens(1 - timeline.celebration.cardAway.from)).toBeCloseTo(2.9, 6);
   });
 
   it("adds roughly ten seconds for each Memory added", () => {

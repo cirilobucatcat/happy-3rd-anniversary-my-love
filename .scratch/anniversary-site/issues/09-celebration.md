@@ -45,7 +45,7 @@ Agreed with the Creator on 2026-12-03. The terms (Celebration, Confetti, Sign-of
 
 **Blocked by:** 08e: Ending, cleanup and length. 08f (real iPhone pass) comes after this ticket, so it covers the Celebration too.
 
-**Status:** done (2026-12-03), built ahead of 08e at the Creator's request; 08e is still open. The Sign-off is the placeholder "Yours, always," until the Creator sends the real one. Checked in headless Chrome against the production build at 390 x 844 (emulated touch) and 1440 x 900, with `couple.glb` and with the built-in couple; the real iPhone check is 08f.
+**Status:** done (2026-12-03), built ahead of 08e at the Creator's request (08e is now done too). The Sign-off is the placeholder "Yours, always," until the Creator sends the real one. Checked in headless Chrome against the production build at 390 x 844 (emulated touch) and 1440 x 900, with `couple.glb` and with the built-in couple; the real iPhone check is 08f.
 
 Built as: the last Cloud is a screen-wide veil drawn over everything, and the backdrop, the Celebration camera and the upright pose switch at its heart while it covers the screen. The camera is level, in front of the Flyers, and frames the whole couple whichever way she spins them, so on a phone their width decides their size (about a third of the screen's height). With the placeholder Letter (92 words) the page is 55.3 screens and 6.0 minutes, not the 56.2 and 6.1 planned (those assumed a 110-word Letter); the pacing test allows 355 to 375 seconds.
 

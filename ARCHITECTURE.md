@@ -91,7 +91,7 @@ scroll ──► main.js  (one requestAnimationFrame loop, smoothed progress 0 �
 ## 4. Key design choices
 
 ### Flight path (`route.js`)
-- Up to the end of Year 1 it is a list of turns, similar to turtle graphics: fly right, climb, arc over, one loop-the-loop, a steep dive, with Cloud passes (into a Cloud and out the other side) at the Chapter changes, fitted to the screen. From the dive on it is in world units: over the Sea in Year 2 (`lib/sea-route.ts`, camera behind the Flyers), then the climb leg (`lib/climb-route.ts`): a pull-up out of the Sea, the Turn-around (the Flyers swing round inside the Year 2 to Year 3 Cloud pass while the camera swings in front of them), and a straight, face-on climb to a stop under the Letter (`lib/camera-rig.ts`, ADR 0002). After the Letter they rise into the last Cloud and come out standing upright in the Celebration, where the camera is level in front of them and she can spin them (`lib/celebration.ts`, `lib/spin.ts`). Year 3 is a Fly-by in the open Sky: the pictures hang above the climbing Flyers with no water and no reflection, and fade a little sooner once passed (`FLY_BY_SKY` in `lib/fly-by.ts`). Around the climb the Sea falls away as the camera rises (`SEA_FALL` in `lib/sea.ts`; once gone it is not drawn at all), Clouds stream down past the camera (climb Clouds in `lib/clouds.ts`), and the stars arrive with the rose sky. The ending check and clean-up are still to come (ticket 08e).
+- Up to the end of Year 1 it is a list of turns, similar to turtle graphics: fly right, climb, arc over, one loop-the-loop, a steep dive, with Cloud passes (into a Cloud and out the other side) at the Chapter changes, fitted to the screen. From the dive on it is in world units: over the Sea in Year 2 (`lib/sea-route.ts`, camera behind the Flyers), then the climb leg (`lib/climb-route.ts`): a pull-up out of the Sea, the Turn-around (the Flyers swing round inside the Year 2 to Year 3 Cloud pass while the camera swings in front of them), and a straight, face-on climb to a stop under the Letter (`lib/camera-rig.ts`, ADR 0002). After the Letter they rise into the last Cloud and come out standing upright in the Celebration, where the camera is level in front of them and she can spin them (`lib/celebration.ts`, `lib/spin.ts`). Year 3 is a Fly-by in the open Sky: the pictures hang above the climbing Flyers with no water and no reflection, and fade a little sooner once passed (`FLY_BY_SKY` in `lib/fly-by.ts`). Around the climb the Sea falls away as the camera rises (`SEA_FALL` in `lib/sea.ts`; once gone it is not drawn at all), Clouds stream down past the camera (climb Clouds in `lib/clouds.ts`), and the stars arrive with the rose sky.
 - The path is built once, then fitted to the current screen size on resize, so it uses the whole screen on both phone and laptop.
 - Scroll progress picks the position along the path.
 
@@ -138,7 +138,7 @@ Clouds are soft sprite clusters placed in 3D at several depths, tinted by Sky st
 
 ## 5. Testing plan
 
-- Microsoft Edge is installed, so I can take headless screenshots at phone and laptop sizes.
+- Headless Chrome (or Edge) takes screenshots at phone and laptop sizes.
 - A hidden `?p=0.4` URL option jumps to any scroll position, so each moment can be checked without scrolling.
 - Final check on a real phone before sending her the link.
 

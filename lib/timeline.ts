@@ -132,18 +132,15 @@ export type Timeline = {
   passes: Pass[];
   /** The Fly-by pictures in order, with the side each hangs on (alternating, starting on the left). */
   flyBys: FlyBy[];
-  /** The Fly-bys over the Sea (Year 2's): the first of `flyBys`. The Sea leg of the route is flown for these. */
+  /** The Fly-bys over the Sea (Year 2's): the first of `flyBys`. The Sea leg of the route is flown for these; the rest (Year 3's) hang in the open Sky. */
   seaFlyBys: FlyBy[];
-  /** The Fly-bys in the open Sky (Year 3's): the rest of `flyBys`. The sides carry on from the Sea's, so the first is on the left again. */
-  skyFlyBys: FlyBy[];
   /** When the Flyers have pulled out of the dive and are level over the Sea (a little after the Year 1 to Year 2 Cloud pass clears). */
   levelAt: number;
   /** When the Flyers have finished the Sea leg and begin to pull up out of the water, a little after the last Sea picture. */
   pullUpFrom: number;
   /** The stretch over which the Flyers slow to a stop under the Letter; they are at rest by `rest.to` (`Schedule.restAt`). */
   rest: Span;
-  /** The Intro's stretch, and the part of it over which it fades away. */
-  intro: Span;
+  /** The part of the Intro's stretch (the scroll before the first Chapter) over which it fades away. */
   introFade: Span;
   letter: LetterSpans;
   celebration: CelebrationSpans;
@@ -208,7 +205,6 @@ export function buildTimeline(chapters: readonly Chapter[], options: TimelineOpt
       }),
     );
   const seaFlyBys = flyBys.filter((f) => f.over === "sea");
-  const skyFlyBys = flyBys.filter((f) => f.over === "sky");
   // The Chapter changes are the starts of every Chapter but the first.
   const passes = rawChapters.slice(1).map((c) => ({
     centre: p(c.from + SCREENS.passCentre),
@@ -238,11 +234,9 @@ export function buildTimeline(chapters: readonly Chapter[], options: TimelineOpt
     passes,
     flyBys,
     seaFlyBys,
-    skyFlyBys,
     levelAt,
     pullUpFrom,
     rest: { from: p(tailStart + SCREENS.restFrom), to: p(tailStart + SCREENS.restTo) },
-    intro: { from: 0, to: p(SCREENS.intro) },
     introFade: { from: p(SCREENS.introFadeFrom), to: p(SCREENS.introFadeTo) },
     letter: {
       card: { from: p(tailStart + SCREENS.letterCardFrom), to: p(tailStart + SCREENS.letterCardTo) },

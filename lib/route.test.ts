@@ -163,14 +163,6 @@ describe.each([
     expect(Math.hypot(later.x - first.x, later.y - first.y, later.z - first.z)).toBeGreaterThan(0.3);
   });
 
-  it("keeps a steady pace: the opening and Year 1 fly at similar speeds", () => {
-    const anchors = [SCHEDULE.start, SCHEDULE.passes[0].centre, SCHEDULE.passes[1].centre];
-    const distance = (p: number) => route.distanceAt(p);
-    const speeds = anchors.slice(1).map((p, i) => (distance(p) - distance(anchors[i])) / (p - anchors[i]));
-    expect(Math.min(...speeds)).toBeGreaterThan(0);
-    expect(Math.max(...speeds) / Math.min(...speeds)).toBeLessThan(4);
-  });
-
   it("without a schedule the path is untouched: progress is simply distance flown", () => {
     const plain = buildRoute(turns);
     expect(plain.poseAt(0.5)).toEqual(plain.poseAt(0.5));
@@ -184,6 +176,30 @@ describe("routeForAspect (fitted to the viewport, then over the Sea)", () => {
   const aspects = [390 / 844, 360 / 640, 1, 1440 / 900, 1920 / 1080];
 
   for (const aspect of aspects) {
+    it(`keeps a steady pace along the whole path, from the first flight to the slow-down under the Letter (aspect ${aspect.toFixed(2)})`, () => {
+      // The flight is seen two ways (ADR 0002). Up to the dive the camera is fixed and the route is fitted to the screen,
+      // so a stretch's pace is how fast the Flyers cross the screen; from the dive on the camera follows them through
+      // the world, so it is how fast the world streams past. Those are about twenty times apart in world units by design,
+      // so each stretch is held to 2.2 against the others seen the same way, as every stretch was when the whole path
+      // was side-on (ticket 06 loosened that to 4.5 while every Year took 16.4 screens). The slow-down itself is left out.
+      const route = routeForAspect(aspect, SCHEDULE);
+      const pace = (from: number, to: number) => (route.distanceAt(to) - route.distanceAt(from)) / (to - from);
+      const firstPass = SCHEDULE.passes[0];
+      const sideOn = [
+        pace(SCHEDULE.start, firstPass.centre), // How we met
+        pace(firstPass.centre, DIVE.centre), // Year 1
+      ];
+      const followed = [
+        pace(DIVE.to, TURN_AROUND.centre), // Year 2, from the pull-out over the Sea to the pull-up
+        pace(TURN_AROUND.from, TURN_AROUND.to), // the Turn-around
+        pace(TURN_AROUND.centre, SCHEDULE.restFrom), // Year 3, the Face-on climb
+      ];
+      for (const stretches of [sideOn, followed]) {
+        expect(Math.min(...stretches)).toBeGreaterThan(0);
+        expect(Math.max(...stretches) / Math.min(...stretches)).toBeLessThan(2.2);
+      }
+    });
+
     it(`keeps the whole Flyers on screen at every progress up to the dive (aspect ${aspect.toFixed(2)})`, () => {
       const fitted = routeForAspect(aspect, SCHEDULE);
       const radius = fitted.flyerHeight * 0.75; // generous: includes trailing hair and dress
@@ -286,10 +302,6 @@ describe("routeForAspect (fitted to the viewport, then over the Sea)", () => {
       for (const k of [1, 3, 5, 8]) {
         expect(speed(f[k].alongside)).toBeLessThan(0.7 * speed((f[k].alongside + f[k + 1].alongside) / 2));
       }
-    });
-
-    it("comes to rest by the end of the scroll", () => {
-      expect(route.poseAt(SCHEDULE.restAt)).toEqual(route.poseAt(1));
     });
 
     it("ends the Sea leg with Year 2: no weave, slow zone or rest in Year 3, and Year 2 is flown exactly as it is without a Year 3 leg", () => {

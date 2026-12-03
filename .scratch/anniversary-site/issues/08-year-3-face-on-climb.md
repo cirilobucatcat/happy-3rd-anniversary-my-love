@@ -14,7 +14,7 @@
 
 **Starting point after 07:** Year 3 is a stand-in. It keeps skimming the Sea with Fly-by pictures (already 0.8 screens each, so the page is already about 54 screens), the Chase camera stays behind the Flyers to the end, and the Flyers slow to a stop low over the Sea under the Letter. There is no Turn-around in the route yet (`Schedule.restAt` is where they come to rest, and `timeline.turnAround` only times the Letter card). See "Decisions made while building" in ticket 07.
 
-**Status:** sliced (too heavy for one pass). Do the slices below in order; this ticket is done when 08e is done. 08f is a check on a real phone.
+**Status:** done (2026-12-03). Built in slices 08a to 08e. 08f, the check on a real phone, is still open and needs the Creator's phone.
 
 **Needs from the Creator:** nothing new. At the end, one real picture for each of the 36 Months and 3 Captions for How we met, as listed in ticket 06.
 
@@ -31,13 +31,13 @@
 
 Where each acceptance criterion below is checked: 1 in 08a and 08b; 2 in 08a to 08d; 3 in 08d; 4 in 08c; 5 in 08b and 08e; 6 in 08a and 08e; 7 in 08e; 8 in every slice (the plain list in 08e); 9 in each slice for its own seam; 10 in 08e; the real iPhone bullet is 08f.
 
-- [ ] At the end of Year 2 the Flyers pull up out of the Sea and swing round inside a Cloud, and come out facing the camera with no visible jump; scrolling back reverses it.
-- [ ] Year 3 is a straight climb with the camera in front; the Sea falls away; Clouds and pictures stream down.
-- [ ] Each Year 3 picture follows the same haze rule as Year 2, with no reflection, and never covers the Flyers.
-- [ ] The stars arrive during the climb and the Sky is deep rose at the Letter.
-- [ ] The Flyers stop face on below the Letter card, and the Letter and Closing line work exactly as before.
-- [ ] There is no Turn-around just before the Letter any more, and no dead code from it remains.
-- [ ] `?debug` shows about 54 screens and about 5.8 minutes.
-- [ ] Phone (portrait) and laptop both frame the climb well, and the plain list and reduced motion still carry the whole story.
-- [ ] Tests cover the new seams: the face-on camera mode, the Turn-around placement, the Year 3 route, and the Sky mood by Chapter.
-- [ ] The "steady pace" check in `lib/route.test.ts` is back to a whole-path bound of 2.2 (ticket 06 loosened it to 4.5 while every Year took 16.4 screens against a short opening and Turn-around), and the pacing test in `lib/timeline.test.ts` is back to about 5.8 minutes.
+- [x] At the end of Year 2 the Flyers pull up out of the Sea and swing round inside a Cloud, and come out facing the camera with no visible jump; scrolling back reverses it.
+- [x] Year 3 is a straight climb with the camera in front; the Sea falls away; Clouds and pictures stream down.
+- [x] Each Year 3 picture follows the same haze rule as Year 2, with no reflection, and never covers the Flyers.
+- [x] The stars arrive during the climb and the Sky is deep rose at the Letter.
+- [x] The Flyers stop face on below the Letter card, and the Letter and Closing line work exactly as before.
+- [x] There is no Turn-around just before the Letter any more, and no dead code from it remains.
+- [x] `?debug` shows about 54 screens and about 5.8 minutes. (55.3 screens and 5:59 since ticket 09 added the Sign-off and the Celebration; see 08e.)
+- [x] Phone (portrait) and laptop both frame the climb well, and the plain list and reduced motion still carry the whole story.
+- [x] Tests cover the new seams: the face-on camera mode, the Turn-around placement, the Year 3 route, and the Sky mood by Chapter.
+- [x] The "steady pace" check in `lib/route.test.ts` is back to a whole-path bound of 2.2 (ticket 06 loosened it to 4.5 while every Year took 16.4 screens against a short opening and Turn-around), and the pacing test in `lib/timeline.test.ts` is back to about 5.8 minutes.
