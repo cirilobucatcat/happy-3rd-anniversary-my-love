@@ -16,7 +16,7 @@ npm start          # serves out/ locally (any static server works)
 ## Check a moment without scrolling
 
 - `?p=0.4` opens the page at 40% of the scroll. Useful values: `0` dawn, `0.35` bright pink day, `0.7` sunset, `0.93` deep rose with stars and the Letter, `1` the end of the Celebration (the Closing line written, the Confetti falling, the Flyers ready to spin).
-- `?debug` shows live progress, frames per second (the number to watch when scrolling on a real phone), how many ScrollTriggers and ticker callbacks exist (it should always say 1 and 1), and how many screens long the story is and how many minutes a relaxed pass takes.
+- `?debug` shows live progress and the part of the story; frames per second, the frame time and the slowest frame of the last 2 seconds (the numbers to watch when scrolling on a real phone); how many photo textures the 3D scene holds and the most it has held at once (never more than 4); how many ScrollTriggers and ticker callbacks exist (it should always say 1 and 1); how many screens long the story is and how many minutes a relaxed pass takes; and, for each part of the story reached so far (Intro, How we met, Year 1, the dive, Year 2, the Turn-around, Year 3, the Letter, the Celebration), how many frames took over 25 ms and the slowest. Scroll the whole story, then one screenshot of it says where it stuttered. It sits over the top of the page, so judge the look of the story without it.
 - Combine them: `/?p=0.7&debug`.
 - `?p=`, `?debug` and `?open` skip the Unlock question, so you can check any moment. Without one of them the gate comes first (once answered, the tab remembers it until it is closed).
 
